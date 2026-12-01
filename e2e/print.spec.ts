@@ -21,7 +21,8 @@ for (const [name, path, ready] of [['the answer', '/resultats', '#verdict'], ['D
     const plan = page.locator('.print-plan')
     await expect(plan).toBeVisible()
     await expect(plan.getByText('Horizon — mon plan de retraite')).toBeVisible()
-    await expect(plan.getByText(/Imprimé en \w+ \d{4}/)).toBeVisible()
+    // \p{L}, not \w: \w is ASCII and misses « février », « août », « décembre »
+    await expect(plan.getByText(/Imprimé en \p{L}+ \d{4}/u)).toBeVisible()
     await expect(plan.getByText(/Vous pouvez prendre votre retraite/)).toBeVisible()
     await expect(plan.getByText('Hypothèses retenues')).toBeVisible()
     await expect(plan.locator('.timeline')).toBeVisible()
