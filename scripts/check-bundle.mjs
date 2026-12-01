@@ -41,6 +41,9 @@ const ONLINE_ONLY = [{ re: /^DevKit-/, cap: 60 * KB }]
 // bar and composed-chart parts into the same lazy chunk.
 // 372 → 384 KB raw on 2026-10-16 (measured 381,5 KB, 111 KB gzip): the line chart stands its first series on a soft wash of its colour
 // (components/charts/LineChart.tsx), which brings the library's Area and its curve parts into the same lazy chunk. It is a picture the reader's own plan sits on, not a figure.
+// 384 → 450 KB raw on 2026-12-01 (measured 459 004 B = 448 KB, 128 KB gzip): Recharts 3.10.1 → 3.11.2 (Dependabot). No app code
+// changed; the library's own modules grew (cartesian, state, util) and it gained a theme layer (es6/theme/, ~11 KB) that every
+// cartesian part reads, so it cannot be shaken off. Still lazy, still never in the door.
 // The results page: 150 → 156 KB raw on 2026-10-08 (measured 151,7 KB). It now carries the « Détail » chart (sources, accounts, the three
 // hypotheses), one table per choice (TableChooser), the home and locked-in REER columns, the confidence note and the mortgage-aware
 // tables — most of it text the person reads, not a library. The cap sits just above today's size, so growth fails here.
@@ -51,7 +54,7 @@ const ONLINE_ONLY = [{ re: /^DevKit-/, cap: 60 * KB }]
 // 167 → 88 KB raw on 2026-10-11 (measured 80,4 KB): the strategies and the « Vérifier » views ride their own chunks (lazy: only the one a reader opens is fetched), so the page's own chunk is the answer's alone. The ceiling falls with it, so the next view that creeps back in is seen.
 // 166 → 167 KB raw on 2026-10-11 (measured 166,3 KB): the note that says why one person's bars are empty for years (chartData.idleStretch and its two sentences).
 const LAZY_CAPS = [
-  { re: /^charts-[^.]*\.js$/, cap: 384 * KB },
+  { re: /^charts-[^.]*\.js$/, cap: 450 * KB },
   { re: /^Resultats-[^.]*\.js$/, cap: 88 * KB },
   // The paper pages « Imprimer… » adds (year by year, sources): fetched when the menu opens, precached. Measured 1,8 KB on 2026-10-17, 3,4 KB once the calendar and the leaflet joined, 9,3 KB with the proof file (the ledger and trace engines it prints) and the QR encoder (lib/qr.ts, ~3 KB) — the tables they print are the screen's own, shared with other chunks. 10 → 11 KB on 2026-10-17 (measured 10,3 KB): the sources page is cut to the figures that apply to the household (lib/figuresUsed.ts) and names what it left out.
   { re: /^PrintKinds-[^.]*\.js$/, cap: 11 * KB },
