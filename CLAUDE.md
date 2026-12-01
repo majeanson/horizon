@@ -115,7 +115,7 @@ npm test               # vitest run — the engine, the guards, the helpers
 npm run test:engine    # vitest run src/engine only
 npm run sources        # regenerate SOURCES.md (FR) and SOURCES.en.md (EN) from the params files
 npm run figures:check  # network: does each watched figure (CCB, OAS, CHSLD) still read the same on its cited page? weekly in figures.yml; only reports (scripts/figureWatch.ts is the list)
-npm run examples       # regenerate EXAMPLES.md (the twelve example households, printed) from the engine
+npm run examples       # regenerate EXAMPLES.md (every example household, printed) from the engine
 npm run test:fast      # vitest without the slowest suites (about 2 minutes, not 6): while iterating; verify still runs everything
 npm run specs-for      # the unit suites and e2e specs worth running for the files you changed (it only tells you; no hook)
 npm run mutate         # plants 28 plausible mistakes one at a time (scripts/mutants.mjs) and checks the tests notice: a SURVIVOR is a hole. Clean tree only; it edits src while it runs
@@ -178,7 +178,7 @@ a box without one can commit a figure that blanks the plan at the next launch) �
 `twins` (every cited page has its other-language edition in `engine/params/twins.ts`, or a stated
 reason it has none; a new source must decide) · `verifiedHeader` (every worked example names its source) ·
 `fixtureSanity` (the golden couple, the example and every fixture hold to what life allows — earnings vs the cited ceilings, room vs the law, retired spending ≤ 1,05 × working — canary + ALLOWED reasons) ·
-`documentLang` (the head and manifest follow the reader's language) · `colonRule` (a component never types the colon between a label and its value: `t.common.colon` — U+00A0 before it in French, no space in English) · `vocabulary` (words ruled out of the copy, in any case: « pécule » → « nid ») · `examplesMd` (EXAMPLES.md is the engine's own print of the nine example households: `npm run examples`) · the copy tests of the lazily-loaded results copy (`bridgeCopy`, `deferralCopy`, `resultsCopy`: non-empty, translated, no rate retyped).
+`documentLang` (the head and manifest follow the reader's language) · `colonRule` (a component never types the colon between a label and its value: `t.common.colon` — U+00A0 before it in French, no space in English) · `vocabulary` (words ruled out of the copy, in any case: « pécule » → « nid ») · `examplesMd` (EXAMPLES.md is the engine's own print of the example households: `npm run examples`) · the copy tests of the lazily-loaded results copy (`bridgeCopy`, `deferralCopy`, `resultsCopy`: non-empty, translated, no rate retyped).
 
 > **A new guard must be run against the bug it was written for before it is trusted.** A green
 > grep test proves nothing on its own — plant the violation (or stash the fix), watch the guard

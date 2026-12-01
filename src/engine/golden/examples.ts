@@ -400,12 +400,12 @@ export const EXAMPLES: Readonly<Record<ExampleId, ExampleHousehold>> = {
   newcomer: { id: 'newcomer', household: newcomer, children: [], assumptions: base() },
   heir: { id: 'heir', household: heir, children: [], assumptions: base() },
   downsizer: { id: 'downsizer', household: downsizer, children: [2005], assumptions: base() },
-  // Spending slows 1 % a year in real terms from 70 (a choice, not an official figure): the other life event of this household.
   // Spending slows 1 % a year in real terms from 70, as for the planner (a choice, not an official figure).
   family: { id: 'family', household: familyHousehold(), children: [2024, 2028], assumptions: { ...base(), retiredSpendingDrift: -0.01 } },
   // Denise draws the REER up to the top of the first bracket from the day she stops (a choice: bracketFill).
   melter: { id: 'melter', household: melter, children: [], assumptions: { ...base(), bracketFill: 'bracket1' } },
   couple62: { id: 'couple62', household: couple62, children: [], assumptions: base() },
   early: { id: 'early', household: early, children: [], assumptions: base() },
+  // Spending slows 1 % a year in real terms from 70 (a choice, not an official figure): the other life event of this household.
   planner: { id: 'planner', household: plannerHousehold(), children: [2028], assumptions: { ...base(), retiredSpendingDrift: -0.01 } },
 }

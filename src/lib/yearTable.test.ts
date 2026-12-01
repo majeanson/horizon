@@ -8,7 +8,7 @@ import { yearCsv, type YearCsvHeads } from './yearCsv.ts'
 import { retiredRates } from './retiredRates.ts'
 import { averageRateOf, lockedOf, yearTableModel } from './yearTable.ts'
 
-// THE TABLE CAN BE TRUSTED. The year-by-year table and its spreadsheet are written from ONE model (lib/yearTable.ts). Held here, for all eleven example households and
+// THE TABLE CAN BE TRUSTED. The year-by-year table and its spreadsheet are written from ONE model (lib/yearTable.ts). Held here, for every example household and
 // three retirement ages each: the model is the engine's row divided by the year's factor and nothing else; it agrees with the charts' bars and lines; a year is « short » exactly when
 // the verdict says so; a column exists exactly when some year needs it; and the spreadsheet holds, cell by cell, the model's figures rounded — in today's dollars and in the year's own.
 

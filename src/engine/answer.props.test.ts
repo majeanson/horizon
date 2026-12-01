@@ -5,7 +5,7 @@ import { everyoneAt, retireAt, runScenario } from './retireAt.ts'
 import type { Assumptions, Household } from './types.ts'
 
 // THE ANSWER CAN BE TRUSTED. « You can retire at 58 » is a claim about a search over projections; these are the properties a reader silently relies on, held on
-// all eleven example households: the answer is the EARLIEST age that works (every earlier age fails, and the age itself works); more money never makes it later,
+// every example household: the answer is the EARLIEST age that works (every earlier age fails, and the age itself works); more money never makes it later,
 // spending more never makes it earlier, a longer plan never makes it earlier; asking twice gives the same answer; and asking never changes what was asked
 // about (the household and the assumptions are frozen below — a write anywhere in the engine throws).
 

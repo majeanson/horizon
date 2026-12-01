@@ -5,7 +5,7 @@ import type { AgeResult } from '../engine/types.ts'
 import { SOURCE_SEGMENTS, balanceBars, chartSeries, deflator, expenseBars, idleStretch, metricValue, sourceBars, survivorJump } from './chartData.ts'
 
 // THE PICTURES CAN BE TRUSTED. Every chart of the « Détail » view and the two lines are read from the engine's year rows by lib/chartData.ts; flowBars.test.ts
-// holds the cash identity of the sources against the uses. This file holds everything ELSE a reader relies on, for ALL eleven example households and three
+// holds the cash identity of the sources against the uses. This file holds everything ELSE a reader relies on, for EVERY example household and three
 // retirement ages each (the earliest-age search runs the same rows): nothing is NaN, infinite or (where it must not be) negative; one person's bars plus
 // the other's are the household's; « par mois » is a twelfth of « par année »; today's dollars are the year's dollars deflated by the inflation since now;
 // the years are consecutive; a plan the verdict calls « ok » has no unmet bar, and one it does not has one; the stretch of empty years the page explains
