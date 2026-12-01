@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { ORIGIN, PORT } from './e2e/origin'
 
 // E2E against plain Vite. Horizon has no API: specs seed the profile into localStorage
 // (e2e/seed.ts) before first paint, so every run is deterministic and offline.
@@ -18,7 +19,7 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'e2e/report' }]],
   outputDir: 'e2e/test-results',
   use: {
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL: ORIGIN,
     trace: process.env.CI ? 'retain-on-failure' : 'on-first-retry',
     navigationTimeout: 20_000,
     actionTimeout: 15_000,
@@ -29,7 +30,7 @@ export default defineConfig({
     // The first answer's one-time flourish (lib/firstAnswer.ts) is « already seen » for every spec but its own (polish.spec.ts clears it).
     storageState: {
       cookies: [],
-      origins: [{ origin: 'http://127.0.0.1:5173', localStorage: [{ name: 'horizon-first-answer', value: 'done' }] }],
+      origins: [{ origin: ORIGIN, localStorage: [{ name: 'horizon-first-answer', value: 'done' }] }],
     },
   },
   projects: [
@@ -37,8 +38,8 @@ export default defineConfig({
     ...(process.env.PW_WEBKIT ? [{ name: 'iphone', use: { ...devices['iPhone 13'] } }] : []),
   ],
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 5173',
-    url: 'http://127.0.0.1:5173',
+    command: `npm run dev -- --host 127.0.0.1 --port ${PORT} --strictPort`,
+    url: ORIGIN,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     stdout: process.env.CI ? 'pipe' : 'ignore',

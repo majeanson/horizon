@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoHorizontalOverflow } from './overflow'
+import { ORIGIN } from './origin'
 import { EXAMPLE_IDS } from '../src/engine/golden/examples'
 import { EXAMPLE, blankSeed, savedProfile, seedProfile, showAllSections, switchLanguage } from './seed'
 import { exactBox } from './slider'
@@ -331,7 +332,7 @@ test.describe('data stays on this device', () => {
     const foreign: string[] = []
     page.on('request', (r) => {
       const u = new URL(r.url())
-      if (u.protocol.startsWith('http') && u.origin !== 'http://127.0.0.1:5173') foreign.push(r.url())
+      if (u.protocol.startsWith('http') && u.origin !== ORIGIN) foreign.push(r.url())
     })
     for (const path of ['/profil', '/hypotheses', '/resultats', '/donnees']) {
       await page.goto(path)
