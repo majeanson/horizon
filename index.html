@@ -55,6 +55,20 @@
         </main>
       </div>
     </div>
+    <!-- A reader or a crawler that runs no script sees what Horizon is, in both languages (FR, then EN). OUTSIDE #root on
+         purpose: React replaces #root on mount, and with a script running a browser never renders a <noscript>. -->
+    <noscript>
+      <div class="shell__main">
+        <div lang="fr-CA">
+          <p>Horizon vous dit à quel âge vous pouvez prendre votre retraite au Québec&nbsp;: entrez les chiffres de votre relevé de Retraite Québec et de vos avis de cotisation, et voyez à quel âge votre argent suffit. Tout est calculé sur les paramètres officiels, et rien ne quitte votre appareil.</p>
+          <p>Horizon a besoin de JavaScript pour fonctionner.</p>
+        </div>
+        <div lang="en-CA">
+          <p>Horizon tells you how early you can retire in Québec: type in the figures from your Retraite Québec statement and your notices of assessment, and see the age at which your money lasts. Every figure follows the official parameters, and nothing ever leaves your device.</p>
+          <p>Horizon needs JavaScript to run.</p>
+        </div>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

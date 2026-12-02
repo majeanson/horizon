@@ -39,6 +39,32 @@ describe('index.html says both languages to a reader that runs no script', () =>
   it('points at the French manifest by default', () => {
     expect(href(pageFromIndexHtml())).toBe(DOCUMENT_META.fr.manifest)
   })
+
+  it('says what Horizon is in a <noscript> outside #root, French then English, each a real sentence', () => {
+    // #root is replaced on mount, so a pitch inside it would be the skeleton's business; the <noscript> sits after it.
+    const body = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '')
+    const doc = document.implementation.createHTMLDocument('Horizon')
+    doc.body.innerHTML = body
+    const noscript = doc.body.querySelector('noscript')
+    expect(noscript, '<noscript> in <body>').not.toBeNull()
+    expect(doc.getElementById('root')?.querySelector('noscript') ?? null, 'a <noscript> inside #root').toBeNull()
+    // Read the contents as markup whatever the parser made of them (a scripting parser keeps <noscript> as raw text).
+    const inner = document.createElement('div')
+    inner.innerHTML = noscript!.innerHTML.includes('&lt;') ? noscript!.textContent ?? '' : noscript!.innerHTML
+    const fr = inner.querySelectorAll('[lang^="fr"]')
+    const en = inner.querySelectorAll('[lang^="en"]')
+    expect(fr.length, 'one French element').toBe(1)
+    expect(en.length, 'one English element').toBe(1)
+    const sentence = /\p{Lu}[^.!?]{10,}[.!?]/u
+    expect(fr[0].textContent ?? '').toMatch(sentence)
+    expect(en[0].textContent ?? '').toMatch(sentence)
+    expect(fr[0].textContent).toMatch(/retraite/)
+    expect(en[0].textContent).toMatch(/retire/)
+    expect(fr[0].textContent).toMatch(/JavaScript/)
+    expect(en[0].textContent).toMatch(/JavaScript/)
+    expect(fr[0].textContent, 'French punctuation takes a nonbreaking space').not.toMatch(/ [:?!;]/)
+    expect(fr[0].compareDocumentPosition(en[0]) & Node.DOCUMENT_POSITION_FOLLOWING, 'French first').toBeTruthy()
+  })
 })
 
 describe('applyDocumentLang narrows the page to the reader’s language', () => {
