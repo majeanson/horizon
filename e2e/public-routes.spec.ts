@@ -13,7 +13,14 @@ for (const [name, size] of Object.entries(SIZES)) {
     const problems: string[] = []
     page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()}`))
     page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
-    page.on('requestfailed', (r) => problems.push(`failed: ${r.url()}`))
+    // An ABORTED request is this loop leaving the page: the next goto tears down the engine worker while it is still fetching its modules (Vite
+    // serves them one by one): 20-odd « failed » engine files, in 5 of the 12 red E2E runs to 2026-12-01 and in every local run. A file that is
+    // really broken fails another way (refused, or an error status counted just below), so only the abort is let through.
+    page.on('requestfailed', (r) => {
+      const why = r.failure()?.errorText ?? ''
+      if (why !== 'net::ERR_ABORTED') problems.push(`failed: ${r.url()} ${why}`)
+    })
+    page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()}: ${r.url()}`))
     for (const route of ROUTES) {
       await page.goto(route)
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
