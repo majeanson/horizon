@@ -115,7 +115,7 @@ export function withFrontDoorCard(shell: Response, url: URL, lang: ShareLang): R
   // The address the preview names keeps the language a link asked for: a crawler that re-reads og:url must land on the same words.
   const self = url.origin + '/' + (url.searchParams.has('l') ? `?l=${lang}` : '')
   const content = (value: string) => ({ element: (e: Element) => void e.setAttribute('content', value) })
-  const res = new HTMLRewriter()
+  const rewritten = new HTMLRewriter()
     .on('html', { element: (e) => void e.setAttribute('lang', lang) })
     // <meta name="description"> stays FR + EN: a search snippet is read by everyone, and the app narrows it once it runs (lib/documentLang.ts).
     .on('meta[property="og:description"]', content(c.ogGenericDescription))
@@ -138,6 +138,9 @@ export function withFrontDoorCard(shell: Response, url: URL, lang: ShareLang): R
         ),
     })
     .transform(shell)
+  // A fresh Response, never the rewriter's own: for a HEAD (no body) the rewriter hands back the assets response with its headers still
+  // immutable, and appending to them threw « Can't modify immutable headers. », a 500 on `/` (Workers Logs, a HEAD of the front door).
+  const res = new Response(rewritten.body, rewritten)
   // The page now depends on Accept-Language as well as the address: a cache in between must not hand one reader's language to the other.
   res.headers.append('Vary', 'Accept-Language')
   return res

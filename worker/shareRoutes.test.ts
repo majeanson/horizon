@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ogGenericFile } from '../src/lib/shareLink.ts'
-import { frontDoorLang, isShareRoute, shareRoute } from './shareRoutes'
+import { frontDoorLang, isShareRoute, shareRoute, withFrontDoorCard } from './shareRoutes'
 
 // The card route, against a fake assets binding. (The page route rewrites HTML with Cloudflare's HTMLRewriter, which Node does not have: it is held by
 // a check on the running Worker (`wrangler dev`, then `curl` the address), not here.)
@@ -69,7 +69,10 @@ describe('worker/shareRoutes', () => {
     const toml = readFileSync(join(root, 'wrangler.toml'), 'utf8')
     const first = JSON.parse(toml.match(/^run_worker_first = (\[.*\])$/m)![1]) as string[]
     expect(first).toContain('/')
-    expect(first.filter((p) => p.includes('*')), 'a wildcard would run the Worker before every asset').toEqual([])
+    expect(
+      first.filter((p) => p.includes('*')),
+      'a wildcard would run the Worker before every asset',
+    ).toEqual([])
     const index = readFileSync(join(root, 'worker/index.ts'), 'utf8')
     expect(index).toMatch(/path === '\/'[^}]*withFrontDoorCard\(res, url, frontDoorLang\(url, request\.headers\.get\('accept-language'\)\)\)/)
     // the card it points at is a file the build ships, in each language, and the shell itself names no image (lib/noNetwork.test.ts: no absolute address in index.html)
@@ -99,9 +102,45 @@ describe('worker/shareRoutes', () => {
     for (const t of ['og:description', 'og:locale', 'og:locale:alternate']) expect(body, t).toContain(`.on('meta[property="${t}"]'`)
     expect(body).toContain(".on('html'")
     expect(body).toContain('ogGenericFile(lang)')
-    expect(body).toMatch(/headers\.append\('Vary', 'Accept-Language'\)/)
+    // …on a Response the Worker built itself: the rewriter's output can carry the assets response's immutable headers (a HEAD of `/` was a 500)
+    expect(body).toMatch(/const res = new Response\(rewritten\.body, rewritten\)\s*(\/\/[^\n]*\n\s*)*res\.headers\.append\('Vary', 'Accept-Language'\)/)
+    expect(body).not.toMatch(/rewritten\.headers\.(append|set)/)
     // the search snippet stays in both languages (index.html): the front door never rewrites <meta name="description">
     expect(body).not.toContain('meta[name="description"]')
+  })
+
+  describe('a HEAD of the front door', () => {
+    afterEach(() => void vi.unstubAllGlobals())
+
+    // Node has no HTMLRewriter: this stand-in does what the real one did on a HEAD, hand back the assets response untouched, headers still immutable.
+    class PassThroughRewriter {
+      on() {
+        return this
+      }
+      transform(res: Response) {
+        return res
+      }
+    }
+    const immutable = (res: Response) => {
+      const frozen = new Headers(res.headers)
+      for (const name of ['append', 'set', 'delete'] as const)
+        frozen[name] = () => {
+          throw new TypeError("Can't modify immutable headers.")
+        }
+      Object.defineProperty(res, 'headers', { value: frozen })
+      return res
+    }
+
+    it('answers with Vary: Accept-Language instead of throwing on immutable headers', () => {
+      vi.stubGlobal('HTMLRewriter', PassThroughRewriter)
+      const shell = immutable(new Response(null, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } }))
+      expect(() => shell.headers.append('Vary', 'x'), 'the fake must be immutable for the test to mean anything').toThrow(/immutable/)
+      const res = withFrontDoorCard(shell, new URL('https://retraite.example/'), 'fr')
+      expect(res.status).toBe(200)
+      expect(res.body).toBeNull()
+      expect(res.headers.get('content-type')).toBe('text/html; charset=utf-8')
+      expect(res.headers.get('vary')).toContain('Accept-Language')
+    })
   })
 
   it('answers five parallel requests with distinct results, each with its own card', async () => {
