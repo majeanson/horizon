@@ -1,3 +1,4 @@
+import { isHtmlFallbackForNonRoute } from './notAPage'
 import { withSecurityHeaders } from './securityHeaders'
 import { frontDoorLang, isShareRoute, shareRoute, withFrontDoorCard } from './shareRoutes'
 
@@ -33,6 +34,11 @@ export default {
     // a cache-first service worker would then keep serving that poison. A hashed asset that is
     // gone is a 404, never a page.
     if (path.startsWith('/assets/') && (res.headers.get('content-type') ?? '').includes('text/html')) {
+      return withSecurityHeaders(new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain' } }))
+    }
+    // Likewise a scanner's /config.env, /README.md, /.git/config or /undefined: no client route looks
+    // like that (worker/notAPage.ts), so the shell there is a lie. Real files keep their own type.
+    if (isHtmlFallbackForNonRoute(path, res.headers.get('content-type'))) {
       return withSecurityHeaders(new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain' } }))
     }
     return withSecurityHeaders(res)
