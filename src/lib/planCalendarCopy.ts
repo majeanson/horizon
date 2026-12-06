@@ -17,11 +17,11 @@ interface PlanCalendarCopy {
 }
 
 export const PLAN_CALENDAR_COPY: { fr: PlanCalendarCopy; en: PlanCalendarCopy } = (() => {
-  const named = (text: string, who: string) => (who === '' ? text : `${text} — ${who}`)
+  const named = (text: string, who: string) => (who === '' ? text : `${text} · ${who}`)
   return {
     fr: {
       title: 'Les dates de votre plan',
-      hint: 'Ce que votre profil annonce, année après année. Aucun calcul ici — chaque date vient d’un âge ou d’une année que vous avez saisis.',
+      hint: 'Ce que votre profil annonce, année après année. Aucun calcul ici. Chaque date vient d’un âge ou d’une année que vous avez saisis.',
       empty: 'Aucune date à venir dans le profil.',
       kinds: {
         retire: (w) => named('Retraite', w),
@@ -36,18 +36,18 @@ export const PLAN_CALENDAR_COPY: { fr: PlanCalendarCopy; en: PlanCalendarCopy } 
         end: (w) => named('Fin du plan', w),
       },
       flowStart: {
-        windfall: (l) => `Entrée d’argent — ${l}`,
-        income: (l) => `Début d’un revenu — ${l}`,
-        expense: (l) => `Début d’une dépense — ${l}`,
+        windfall: (l) => `Entrée d’argent : ${l}`,
+        income: (l) => `Début d’un revenu : ${l}`,
+        expense: (l) => `Début d’une dépense : ${l}`,
       },
       flowEnd: {
-        income: (l) => `Fin du revenu — ${l}`,
-        expense: (l) => `Fin de la dépense — ${l}`,
+        income: (l) => `Fin du revenu : ${l}`,
+        expense: (l) => `Fin de la dépense : ${l}`,
       },
     },
     en: {
       title: 'The dates of your plan',
-      hint: 'What your profile announces, year by year. Nothing is calculated here — every date comes from an age or a year you entered.',
+      hint: 'What your profile announces, year by year. Nothing is calculated here. Every date comes from an age or a year you entered.',
       empty: 'No dates ahead in the profile.',
       kinds: {
         retire: (w) => named('Retirement', w),
@@ -62,13 +62,13 @@ export const PLAN_CALENDAR_COPY: { fr: PlanCalendarCopy; en: PlanCalendarCopy } 
         end: (w) => named('End of the plan', w),
       },
       flowStart: {
-        windfall: (l) => `Money comes in — ${l}`,
-        income: (l) => `An income begins — ${l}`,
-        expense: (l) => `An expense begins — ${l}`,
+        windfall: (l) => `Money comes in: ${l}`,
+        income: (l) => `An income begins: ${l}`,
+        expense: (l) => `An expense begins: ${l}`,
       },
       flowEnd: {
-        income: (l) => `The income ends — ${l}`,
-        expense: (l) => `The expense ends — ${l}`,
+        income: (l) => `The income ends: ${l}`,
+        expense: (l) => `The expense ends: ${l}`,
       },
     },
   }

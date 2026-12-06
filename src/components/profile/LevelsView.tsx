@@ -70,7 +70,7 @@ export function LevelsView({ done, setDone }: { done: LevelsDone | null; setDone
       <ul className="levels-says">
         {LEVELS.map((l) => (
           <li key={l} className="field-row__hint">
-            <strong>{c.levels[l].name}</strong> — {c.levels[l].says}
+            <strong>{c.levels[l].name}</strong> · {c.levels[l].says}
           </li>
         ))}
       </ul>

@@ -95,7 +95,7 @@ export function PrintFigures({ m }: { m: ResultsModel }) {
           {facts.map((f) => (
             <tr key={f.id}>
               <th scope="row">
-                {gc.kind[f.kind]} — {who(f.owner)}
+                {gc.kind[f.kind]} · {who(f.owner)}
               </th>
               <td className="mono">{value(factValue(profile, f))}</td>
               <td>{f.confirmed ? c.confirmed : c.estimated}</td>

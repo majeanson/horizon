@@ -16,7 +16,7 @@ export const earningsCeiling = (year: number): number | undefined => RRQ_YAMPE_H
 export function violations(h: Household, children: readonly number[] = [], today: Today = GOLDEN_TODAY): string[] {
   const P = paramsFor(today.year, { inflation: 0.02, wageGrowth: 0.03 })
   const out: string[] = []
-  const add = (rule: string, who: string, why: string) => out.push(`${rule}: ${who} — ${why}`)
+  const add = (rule: string, who: string, why: string) => out.push(`${rule}: ${who} · ${why}`)
   const age = (birthYear: number) => today.year - birthYear
 
   if (h.persons.length === 2 && h.livesAlone) add('couple-lives-alone', 'household', 'two adults cannot live alone')

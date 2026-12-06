@@ -43,7 +43,7 @@ export function DocumentsChecklist({ onNext }: { onNext: () => void }) {
   const household = items.filter((it) => it.owner === 'household')
   const renderItem = (it: (typeof items)[number]) => {
           const on = ticked.has(it.id)
-          const label = `${c.have}${t.common.colon} ${it.name}${it.who ? ` — ${it.who}` : ''}`
+          const label = `${c.have}${t.common.colon} ${it.name}${it.who ? ` · ${it.who}` : ''}`
           return (
             <li key={it.id} className={'docs-item surface' + (on ? ' is-done' : '')}>
               <label className="docs-item__check">
@@ -64,7 +64,7 @@ export function DocumentsChecklist({ onNext }: { onNext: () => void }) {
                   <strong>{c.where}</strong> {it.how}
                 </p>
                 {it.url !== null ? (
-                  <a className="info-note__link" href={it.url} target="_blank" rel="noopener noreferrer" aria-label={`${it.name} — ${c.openOfficial}`}>
+                  <a className="info-note__link" href={it.url} target="_blank" rel="noopener noreferrer" aria-label={`${it.name} · ${c.openOfficial}`}>
                     {c.openOfficial}
                   </a>
                 ) : (

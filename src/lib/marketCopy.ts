@@ -31,7 +31,7 @@ const FR: MarketCopy = {
     hint: 'Le surplus est mis moitié-moitié dans le compte non enregistré de chacun. Chaque retrait est partagé entre vous deux selon ce que chacun possède, et chacun puise dans ses propres comptes, dans l’ordre choisi. Les deux s’épuisent au même rythme, et les deux barres de « D’où vient l’argent » se remplissent. Désactivé : tout le surplus va à la personne dont le revenu est le plus bas, et on puise chez celle dont le revenu imposable est le plus bas.',
   },
   income: {
-    line: (age, perMonth, planned) => `À ${age} ans, le plan peut financer jusqu’à ${perMonth} par mois (après impôt) — vous prévoyez ${planned}.`,
+    line: (age, perMonth, planned) => `À ${age} ans, le plan peut financer jusqu’à ${perMonth} par mois (après impôt). Vous prévoyez ${planned}.`,
     none: (age) => `À ${age} ans, le plan ne finance aucune dépense à la retraite.`,
     note: 'En dollars d’aujourd’hui, pour toutes les années de la retraite, avec vos hypothèses.',
   },
@@ -72,7 +72,7 @@ const EN: MarketCopy = {
     hint: 'The surplus goes half into each person’s non-registered account. Each withdrawal is shared between the two of you in proportion to what each holds, and each draws from their own accounts in the order you chose. Both run down at the same pace, and both people’s bars in “Where the money comes from” fill in. Off: the whole surplus goes to the lower earner, and each account in turn is drawn from whoever has the lower taxable income.',
   },
   income: {
-    line: (age, perMonth, planned) => `At ${age}, the plan can fund up to ${perMonth} a month (after tax) — you plan ${planned}.`,
+    line: (age, perMonth, planned) => `At ${age}, the plan can fund up to ${perMonth} a month (after tax). You plan ${planned}.`,
     none: (age) => `At ${age}, the plan funds no retirement spending at all.`,
     note: 'In today’s dollars, for every year of retirement, under your assumptions.',
   },

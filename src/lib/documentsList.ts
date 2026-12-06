@@ -47,7 +47,7 @@ export function documentsText(items: readonly DocItem[], ticked: ReadonlySet<str
       group = it.owner
       lines.push(`== ${it.owner === 'household' ? head.household : (it.who ?? head.you)} ==`, '')
     }
-    lines.push(`[${ticked.has(it.id) ? 'x' : ' '}] ${it.name}${it.who ? ` — ${it.who}` : ''}`)
+    lines.push(`[${ticked.has(it.id) ? 'x' : ' '}] ${it.name}${it.who ? ` · ${it.who}` : ''}`)
     lines.push(`    ${head.importance}: ${head.weights[it.weight]}`)
     lines.push(`    ${it.what}`)
     lines.push(`    ${head.readOff}: ${it.figures.join(', ')}`)

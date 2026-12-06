@@ -171,7 +171,7 @@ export function Donnees() {
               <ul className="import-errors__list mono">
                 {failure.problems.slice(0, 12).map((p) => (
                   <li key={p.path + p.problem}>
-                    {p.path} — {d.import.problem[p.problem]}
+                    {p.path} · {d.import.problem[p.problem]}
                   </li>
                 ))}
                 {failure.problems.length > 12 && <li>…</li>}

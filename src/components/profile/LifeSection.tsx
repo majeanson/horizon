@@ -67,7 +67,7 @@ export function LifeSection() {
             return (
               <li key={i} className="flow">
                 <p className="flow__line">
-                  <strong>{f.label.trim() || c.unnamed}</strong> — {c.line(f.kind, formatMoney(f.amount, lang), at(f.fromYear), once || f.kind === 'windfall' ? null : at(f.toYear))}
+                  <strong>{f.label.trim() || c.unnamed}</strong> · {c.line(f.kind, formatMoney(f.amount, lang), at(f.fromYear), once || f.kind === 'windfall' ? null : at(f.toYear))}
                 </p>
                 <FieldRow label={c.name} help="eventName">
                   {(w) => <EditField as="div" value={f.label} onChange={(label) => set((x) => ({ ...x, label }))} submitIcon={null} maxLength={60} id={w.id} ariaLabel={c.name} />}
@@ -145,7 +145,7 @@ export function LifeSection() {
           {planned.length > 0 && (
             <>
               <p className="field-row__hint">
-                <strong>{c.planned.title}</strong> — {c.planned.hint}
+                <strong>{c.planned.title}</strong> · {c.planned.hint}
               </p>
               <Cluster aria-label={c.planned.title}>
                 {planned.map((s) => (
@@ -202,7 +202,7 @@ function EstimateNote({ estimate, starters, copy, lang, onConfirm }: { estimate:
           {source && (
             <p>
               <strong>{copy.estimate.sourceTitle}</strong>
-              {' — '}
+              {' · '}
               <a className="info-note__link" href={source.url[lang]} target="_blank" rel="noopener noreferrer">
                 {source.title[lang]}
                 <Icon name="arrow-up-right-bold" size={14} />

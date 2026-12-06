@@ -163,7 +163,7 @@ const FR: LifeCopy = {
     },
     estimate: {
       mark: 'estimé',
-      label: 'Estimé — à confirmer',
+      label: 'Estimé : à confirmer',
       basisTitle: 'D’où vient ce montant ?',
       sourceTitle: 'Source',
       confirm: 'Confirmer ce montant',
@@ -221,7 +221,7 @@ const EN: LifeCopy = {
     leavesHint: 'Often 22 to 25.',
     effect: (perChild, count, firstYear) => `${count === 1 ? 'Your child leaves' : `Your ${count} children leave`} home from ${firstYear}: ${perChild} less a year per child in your working-years spending.`,
     none: 'No child leaves home any more within the plan.',
-    heavy: (count, total, share, budget, left) => `${count === 1 ? 'This child' : `These ${count} children`} account${count === 1 ? 's' : ''} for ${total} a year, ${share} of your ${budget} budget — ${left} is left for the rest of the household. If that budget comes from what you actually spend, this is probably more than you really pay for them.`,
+    heavy: (count, total, share, budget, left) => `${count === 1 ? 'This child' : `These ${count} children`} account${count === 1 ? 's' : ''} for ${total} a year, ${share} of your ${budget} budget. ${left} is left for the rest of the household. If that budget comes from what you actually spend, this is probably more than you really pay for them.`,
     heavyFix: (perChild) => `Use ${perChild} per child`,
     where: 'Where are the children in your spending?',
     inside: 'Already in my annual budget',
@@ -273,7 +273,7 @@ const EN: LifeCopy = {
     },
     estimate: {
       mark: 'estimate',
-      label: 'Estimate — to confirm',
+      label: 'Estimate: to confirm',
       basisTitle: 'Where does this amount come from?',
       sourceTitle: 'Source',
       confirm: 'Confirm this amount',

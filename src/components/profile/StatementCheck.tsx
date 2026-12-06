@@ -22,7 +22,7 @@ export function StatementCheck({ person }: { person: Person }) {
         const share = formatPct(l.share, lang, 0)
         return (
           <p key={l.at} className="field-row__hint">
-            <strong>{l.at}</strong> — {l.same ? c.same(engine) : l.diff > 0 ? c.higher(engine, diff, share) : c.lower(engine, diff, share)}
+            <strong>{l.at}</strong> · {l.same ? c.same(engine) : l.diff > 0 ? c.higher(engine, diff, share) : c.lower(engine, diff, share)}
           </p>
         )
       })}

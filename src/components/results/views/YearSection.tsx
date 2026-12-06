@@ -121,7 +121,7 @@ export function YearSection({ m }: { m: ResultsModel }) {
         {!retiredNow && (
           <div className="verdict__range">
             <p className="verdict__range-title">{f.year.leverTitle}</p>
-            <p>{lever === undefined ? f.year.leverPending : lever === null ? f.year.leverNone : `${lc.names[lever.id]} — ${lc.gain(lever.yearsGained, lever.earliest)}`}</p>
+            <p>{lever === undefined ? f.year.leverPending : lever === null ? f.year.leverNone : `${lc.names[lever.id]} · ${lc.gain(lever.yearsGained, lever.earliest)}`}</p>
             <Cluster>
               <Chip icon="caret-down-bold" onClick={() => goTo('decide', 'ajuster')}>
                 {rc.nav.ajuster}

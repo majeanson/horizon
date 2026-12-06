@@ -151,7 +151,7 @@ function Cards({ shown, standard, pressed, copy, onPick, horizonAge, who, matrix
               </div>
               {/* The card's own answer (it holds, or it runs out) is on the card, closed: the dots say how it holds under each scenario, this says whether. */}
               <p className={'bridge-card__verdict' + (s.summary.ok ? '' : ' bridge-card__verdict--short')}>{copy.verdict(v, who)}</p>
-              <Chip expanded={isOpen} onClick={() => toggle(s.key)} ariaLabel={`${copy.details} — ${label(s)}`}>
+              <Chip expanded={isOpen} onClick={() => toggle(s.key)} ariaLabel={`${copy.details} · ${label(s)}`}>
                 {copy.details}
               </Chip>
               {isOpen && (
@@ -235,7 +235,7 @@ function WideTable({ shown, standard, pressed, copy, onPick, matrix, bestKey, la
           </tr>
           {SCENARIOS.map((p, i) => (
             <tr key={p}>
-              <th scope="row">{i === 0 ? `${copy.marksTitle} — ${t.assumptions.presets[p]}` : t.assumptions.presets[p]}</th>
+              <th scope="row">{i === 0 ? `${copy.marksTitle} · ${t.assumptions.presets[p]}` : t.assumptions.presets[p]}</th>
               {shown.map((s) => {
                 const cell = matrix?.[s.key][p]
                 return (

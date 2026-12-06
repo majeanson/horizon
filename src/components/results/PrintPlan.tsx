@@ -52,7 +52,7 @@ export function PrintPlan({ m }: { m: ResultsModel }) {
           <ul className="print-plan__list">
             {runs.map(({ selection, result }) => (
               <li key={String(selection)}>
-                <strong>{r.scenario.retireAt(label(selection))}</strong> — {result.ok ? r.scenario.works(assumptions.horizonAge) : r.scenario.lastsUntil(at(result.firstShortfallYear! - 1))} · {r.scenario.endWorth(money(worthAtHorizon(result, dollars, assumptions)))}
+                <strong>{r.scenario.retireAt(label(selection))}</strong> · {result.ok ? r.scenario.works(assumptions.horizonAge) : r.scenario.lastsUntil(at(result.firstShortfallYear! - 1))} · {r.scenario.endWorth(money(worthAtHorizon(result, dollars, assumptions)))}
               </li>
             ))}
           </ul>

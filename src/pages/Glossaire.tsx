@@ -33,9 +33,9 @@ import { StatusMessage } from '../components/StatusMessage'
 
 function OfficialLink({ url, host, label, subject }: { url: string; host?: string; label: string; subject: string }) {
   return (
-    <a className="info-note__link" href={url} target="_blank" rel="noopener noreferrer" aria-label={`${label}${host ? ` — ${host}` : ''} (${subject})`}>
+    <a className="info-note__link" href={url} target="_blank" rel="noopener noreferrer" aria-label={`${label}${host ? ` · ${host}` : ''} (${subject})`}>
       {label}
-      {host ? ` — ${host}` : ''}
+      {host ? ` · ${host}` : ''}
       <Icon name="arrow-up-right-bold" size={14} />
     </a>
   )

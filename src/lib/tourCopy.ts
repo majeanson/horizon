@@ -35,7 +35,7 @@ export const TOUR_COPY: { fr: TourCopy; en: TourCopy } = {
     step: (n, total) => `${n} de ${total}`,
     verdict: (answer, range) => {
       const head = answer === null ? 'Votre réponse : vous pouvez déjà prendre votre retraite' : `Votre réponse : ${answer}`
-      return range === null ? `${head}.` : `${head} — ${range}.`
+      return range === null ? `${head}.` : `${head}, ${range}.`
     },
     range: (low, high) => `entre ${low} et ${high} ans selon vos chiffres estimés`,
     rangeOpen: (low, max) => `de ${low} ans à plus de ${max} ans selon vos chiffres estimés`,
@@ -51,7 +51,7 @@ export const TOUR_COPY: { fr: TourCopy; en: TourCopy } = {
     step: (n, total) => `${n} of ${total}`,
     verdict: (answer, range) => {
       const head = answer === null ? 'Your answer: you can already retire' : `Your answer: ${answer}`
-      return range === null ? `${head}.` : `${head} — ${range}.`
+      return range === null ? `${head}.` : `${head}, ${range}.`
     },
     range: (low, high) => `between age ${low} and ${high}, depending on your estimated figures`,
     rangeOpen: (low, max) => `from age ${low} to over ${max}, depending on your estimated figures`,

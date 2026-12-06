@@ -244,7 +244,7 @@ export function AnswerView({ m }: { m: ResultsModel }) {
                       selected={selections.includes(age)}
                       onClick={() => toggle(age)}
                       className={age === earliest ? 'chip--earliest' : undefined}
-                      ariaLabel={age === earliest ? `${r.compare.age(age)} — ${rc.headline.earliestChip}` : undefined}
+                      ariaLabel={age === earliest ? `${r.compare.age(age)} · ${rc.headline.earliestChip}` : undefined}
                       title={age === earliest ? rc.headline.earliestChip : undefined}
                     >
                       {r.compare.age(age)}

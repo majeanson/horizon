@@ -35,7 +35,7 @@ export function DripQuestion({ impact, facts }: { impact: FactImpactAnswer | und
   // While the search runs, the card is already there, its size: the title and the doors are known words (the doors drawn as quiet ghosts of themselves); only the
   // figure's sentence waits as lines. It used to appear 3 s in and push the whole front door down by its height.
   const gc = GUIDE_COPY[lang]
-  const nameOf = (f: (typeof facts)[number]) => `${gc.kind[f.kind]} — ${f.owner === 'household' ? gc.guide.householdOwner : gc.guide.owner(profile.household.persons.find((p) => p.id === f.owner)?.name.trim() || (f.owner === 'self' ? t.profile.self : t.profile.spouse))}`
+  const nameOf = (f: (typeof facts)[number]) => `${gc.kind[f.kind]} · ${f.owner === 'household' ? gc.guide.householdOwner : gc.guide.owner(profile.household.persons.find((p) => p.id === f.owner)?.name.trim() || (f.owner === 'self' ? t.profile.self : t.profile.spouse))}`
   if (impact === undefined)
     return (
       <section className="surface install-card drip" aria-label={c.title}>
