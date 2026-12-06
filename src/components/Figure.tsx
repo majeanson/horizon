@@ -51,7 +51,7 @@ export function Figure({ trace, after, lineClassName }: { trace: Trace; after?: 
         {v.source && <p className="figure-note__title">{c.sourceTitle}</p>}
         {v.source && (
           <p className="figure-note__source">
-            <a className="info-note__link" href={v.source.url} target="_blank" rel="noopener noreferrer" lang={v.source.pageLang} aria-label={`${v.source.title} — ${c.officialPage}`}>
+            <a className="info-note__link" href={v.source.url} target="_blank" rel="noopener noreferrer" lang={v.source.pageLang} aria-label={`${v.source.title} · ${c.officialPage}`}>
               {v.source.title}
               <Icon name="arrow-up-right-bold" size={14} />
             </a>

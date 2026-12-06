@@ -30,9 +30,9 @@ const FR_RESULTS = {
   /** Under the projection chart: its notable moments, each a door to the section that explains it. `who` is empty when the moment is the household's. */
   moments: {
     title: 'Moments',
-    rrq: (who: string) => (who === '' ? 'RRQ' : `RRQ — ${who}`),
-    oas: (who: string) => (who === '' ? 'PSV' : `PSV — ${who}`),
-    pension: (who: string) => (who === '' ? 'RRQ et PSV' : `RRQ et PSV — ${who}`),
+    rrq: (who: string) => (who === '' ? 'RRQ' : `RRQ : ${who}`),
+    oas: (who: string) => (who === '' ? 'PSV' : `PSV : ${who}`),
+    pension: (who: string) => (who === '' ? 'RRQ et PSV' : `RRQ et PSV : ${who}`),
     shortfall: 'L’argent manque',
     end: 'Fin du plan',
     chip: (label: string, yearAge: string) => `${label}, ${yearAge}`,
@@ -114,7 +114,7 @@ const FR_RESULTS = {
     vintageTitle: 'Barèmes utilisés',
     vintage: (year: number, read: string) => `Barèmes et rentes de ${year}, lus sur les pages officielles jusqu’au ${read}.`,
     vintageProjected: (known: number, now: number) => `Les barèmes de ${now} ne sont pas encore dans Horizon : ceux de ${known} sont projetés avec l’inflation. Vérifiez vos relevés de ${now} dès qu’ils sortent.`,
-    printTitle: 'Horizon — mon plan de retraite',
+    printTitle: 'Horizon : mon plan de retraite',
     printedOn: (month: number, year: number) => `Imprimé en ${MONTHS_FR[month - 1]} ${year}`,
     /** The title of the assumptions line on the printed plan. */
     assumptions: 'Hypothèses retenues',
@@ -222,8 +222,8 @@ const FR_RESULTS = {
     confidenceSheet: 'Voir ce qui préciserait la réponse',
     toAssumptions: 'Ouvrir les hypothèses',
     /** While figures are estimates: the answer's range when every estimated figure is off at once (ages already formatted by the caller; `max` is the oldest age tried). */
-    confidenceRange: (low: number, high: number, confirmed: number, total: number) => `Entre ${low} et ${high} ans selon vos chiffres estimés — ${confirmed} sur ${total} confirmés.`,
-    confidenceRangeOpen: (low: number, max: number, confirmed: number, total: number) => `De ${low} ans à plus de ${max} ans selon vos chiffres estimés — ${confirmed} sur ${total} confirmés.`,
+    confidenceRange: (low: number, high: number, confirmed: number, total: number) => `Entre ${low} et ${high} ans selon vos chiffres estimés. ${confirmed} sur ${total} confirmés.`,
+    confidenceRangeOpen: (low: number, max: number, confirmed: number, total: number) => `De ${low} ans à plus de ${max} ans selon vos chiffres estimés. ${confirmed} sur ${total} confirmés.`,
     now: 'Vous pouvez déjà prendre votre retraite.',
     retired: (together: boolean): string => (together ? 'Vous êtes déjà tous les deux à la retraite.' : 'Vous êtes déjà à la retraite.'),
     runsOut: (year: string) => `Mais l’argent ne durerait que jusqu’en ${year}.`,
@@ -264,7 +264,7 @@ const FR_RESULTS = {
     busy: 'Calcul en cours…',
   },
   // The mark beside an estimated input restated on the results (components/EstFlag.tsx).
-  est: { mark: 'estimé', label: 'Estimé — à confirmer' },
+  est: { mark: 'estimé', label: 'Estimé : à confirmer' },
 }
 
 const EN_RESULTS: typeof FR_RESULTS = {
@@ -282,9 +282,9 @@ const EN_RESULTS: typeof FR_RESULTS = {
   },
   moments: {
     title: 'Moments',
-    rrq: (who: string) => (who === '' ? 'QPP' : `QPP — ${who}`),
-    oas: (who: string) => (who === '' ? 'OAS' : `OAS — ${who}`),
-    pension: (who: string) => (who === '' ? 'QPP and OAS' : `QPP and OAS — ${who}`),
+    rrq: (who: string) => (who === '' ? 'QPP' : `QPP: ${who}`),
+    oas: (who: string) => (who === '' ? 'OAS' : `OAS: ${who}`),
+    pension: (who: string) => (who === '' ? 'QPP and OAS' : `QPP and OAS: ${who}`),
     shortfall: 'The money runs out',
     end: 'End of the plan',
     chip: (label: string, yearAge: string) => `${label}, ${yearAge}`,
@@ -347,7 +347,7 @@ const EN_RESULTS: typeof FR_RESULTS = {
     vintageTitle: 'Rates used',
     vintage: (year: number, read: string) => `${year} tax and pension figures, read on the official pages up to ${read}.`,
     vintageProjected: (known: number, now: number) => `The ${now} figures are not in Horizon yet: the ${known} ones are projected with inflation. Check your ${now} statements as soon as they are out.`,
-    printTitle: 'Horizon — my retirement plan',
+    printTitle: 'Horizon: my retirement plan',
     printedOn: (month: number, year: number) => `Printed in ${MONTHS_EN[month - 1]} ${year}`,
     assumptions: 'Assumptions used',
     figures: {
@@ -447,8 +447,8 @@ const EN_RESULTS: typeof FR_RESULTS = {
     confidenceLink: 'Make my profile exact',
     confidenceSheet: 'See what would sharpen the answer',
     toAssumptions: 'Open the assumptions',
-    confidenceRange: (low: number, high: number, confirmed: number, total: number) => `Between age ${low} and ${high}, depending on your estimated figures — ${confirmed} of ${total} confirmed.`,
-    confidenceRangeOpen: (low: number, max: number, confirmed: number, total: number) => `From age ${low} to over ${max}, depending on your estimated figures — ${confirmed} of ${total} confirmed.`,
+    confidenceRange: (low: number, high: number, confirmed: number, total: number) => `Between age ${low} and ${high}, depending on your estimated figures. ${confirmed} of ${total} confirmed.`,
+    confidenceRangeOpen: (low: number, max: number, confirmed: number, total: number) => `From age ${low} to over ${max}, depending on your estimated figures. ${confirmed} of ${total} confirmed.`,
     now: 'You can already retire.',
     retired: (together: boolean): string => (together ? 'You are both already retired.' : 'You are already retired.'),
     runsOut: (year: string) => `But the money would only last until ${year}.`,
@@ -483,7 +483,7 @@ const EN_RESULTS: typeof FR_RESULTS = {
     compareLabel: (name: string, age: number, other: string, held: number) => `Compare ${name} at ${age} and ${other} at ${held}`,
     busy: 'Working it out…',
   },
-  est: { mark: 'estimated', label: 'Estimated — to confirm' },
+  est: { mark: 'estimated', label: 'Estimated: to confirm' },
 }
 
 export const RESULTS_COPY = { fr: FR_RESULTS, en: EN_RESULTS }

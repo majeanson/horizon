@@ -32,3 +32,6 @@ reports/
 
 # LLM fuzz harness output
 scripts/fuzz/out/
+
+# copy lint scratch (scripts/copy-lint.mjs)
+.copylint

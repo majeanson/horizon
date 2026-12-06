@@ -70,7 +70,7 @@ export function Gloss({ children }: { children: string }) {
             {open.entry ? (
               <>
                 <p className="gloss-card__name">
-                  <strong>{open.entry.abbr}</strong> — {open.entry.name}
+                  <strong>{open.entry.abbr}</strong> · {open.entry.name}
                 </p>
                 <p className="gloss-card__plain">{open.entry.plain}</p>
               </>

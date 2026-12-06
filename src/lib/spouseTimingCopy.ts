@@ -30,7 +30,7 @@ export const SPOUSE_TIMING_COPY: { fr: SpouseTimingCopy; en: SpouseTimingCopy } 
   fr: {
     title: 'Qui commence en premier',
     hint: (age) =>
-      `Neuf façons de combiner l’âge de départ de chacun. Chacune est essayée trois fois — vous deux en vie, puis l’un de vous décédant à ${age} ans, puis l’autre — et on garde le pire des trois : un choix ne vaut que sa pire chance.`,
+      `Neuf façons de combiner l’âge de départ de chacun. Chacune est essayée trois fois (vous deux en vie, puis l’un de vous décédant à ${age} ans, puis l’autre) et on garde le pire des trois : un choix ne vaut que sa pire chance.`,
     caption: 'Ce qu’il reste à la fin du plan, au pire (en dollars d’aujourd’hui)',
     corner: 'Début de la rente du RRQ',
     start: (name, age) => `${name}, à ${age} ans`,
@@ -39,7 +39,7 @@ export const SPOUSE_TIMING_COPY: { fr: SpouseTimingCopy; en: SpouseTimingCopy } 
     current: 'votre choix',
     bestIsCurrent: 'votre choix, le meilleur',
     past: 'âge déjà passé',
-    bestLine: (first, second) => `Le meilleur choix pour vous deux — ${first} ; ${second}.`,
+    bestLine: (first, second) => `Le meilleur choix pour vous deux : ${first} ; ${second}.`,
     sameLine: 'Votre choix actuel est déjà le meilleur de ces neuf.',
     noneLine: 'Aucune de ces neuf combinaisons ne tient dans les trois cas.',
     currentLine: (worst) => `Avec vos âges actuels, il reste au pire ${worst} à la fin du plan.`,
@@ -51,7 +51,7 @@ export const SPOUSE_TIMING_COPY: { fr: SpouseTimingCopy; en: SpouseTimingCopy } 
   en: {
     title: 'Who starts first',
     hint: (age) =>
-      `Nine ways of combining each person’s start age. Each is tried three times — both of you alive, then one of you dying at ${age}, then the other — and the worst of the three is kept: a choice is only as good as its worst luck.`,
+      `Nine ways of combining each person’s start age. Each is tried three times (both of you alive, then one of you dying at ${age}, then the other) and the worst of the three is kept: a choice is only as good as its worst luck.`,
     caption: 'What is left at the end of the plan, at worst (in today’s dollars)',
     corner: 'QPP pension starts',
     start: (name, age) => `${name}, at ${age}`,
@@ -60,7 +60,7 @@ export const SPOUSE_TIMING_COPY: { fr: SpouseTimingCopy; en: SpouseTimingCopy } 
     current: 'your choice',
     bestIsCurrent: 'your choice, the best',
     past: 'age already past',
-    bestLine: (first, second) => `The best choice for the two of you — ${first}; ${second}.`,
+    bestLine: (first, second) => `The best choice for the two of you: ${first}; ${second}.`,
     sameLine: 'Your current choice is already the best of these nine.',
     noneLine: 'None of these nine combinations lasts in all three cases.',
     currentLine: (worst) => `With your current ages, ${worst} is left at the end of the plan, at worst.`,

@@ -108,7 +108,7 @@ export function PrintDossier({ m }: { m: ResultsModel }) {
           {[traceLines(rrqTrace(entry), lang), traceLines(oasTrace(entry), lang)].map((v) => (
             <div key={v.label} className="print-dossier__figure">
               <p>
-                <strong>{v.label}</strong> — {v.shown}
+                <strong>{v.label}</strong> · {v.shown}
               </p>
               <p>{v.formula}</p>
               {v.inputs.length > 0 && (
@@ -118,7 +118,7 @@ export function PrintDossier({ m }: { m: ResultsModel }) {
               )}
               {v.source && (
                 <p className="print-plan__unit">
-                  {c.sourceTitle}{colon} {v.source.title} — {v.source.url}
+                  {c.sourceTitle}{colon} {v.source.title} · {v.source.url}
                 </p>
               )}
             </div>

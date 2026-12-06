@@ -87,7 +87,7 @@ Almost nothing you will be asked for is greenfield. Before implementing a change
 | Money | a plain `number` of **dollars**, nominal; round at module outputs | integer cents, a decimal library, `===` on money (`toBeCloseTo`) |
 | Parsing a typed amount | `parseMoney` / `parsePct` — FR-CA commas are decimals (« 812,82 ») | `Number(text)`, `parseFloat` |
 | Number formatting | cached helpers in `lib/format.ts` / `lib/money.ts` | `new Intl.*` inline, `toLocaleString` (`intl-rule.test.ts`) |
-| Copy | `useT()`; FR first, then EN — `typeof FR` is the parity contract | a string literal in a component; a French string pasted into EN (`i18nParity.test.ts`) |
+| Copy | `useT()`; FR first, then EN — `typeof FR` is the parity contract; no em dash, held by `npm run lint:copy` (`VOICE.md`) | a string literal in a component; a French string pasted into EN (`i18nParity.test.ts`) |
 | Register of French | Québécois: *courriel*, *REER*, *CELI*, *rente*, *retraite* | France French |
 | Local state that must survive a reload | the versioned store in `lib/store.ts` | a bare `localStorage` write; a schema edit without a version bump (`schemaVersion.test.ts`) |
 | Changing the profile | a pure `(profile) => profile` function in `lib/profileEdit.ts`, applied with `updateProfile` — it returns the SAME object when nothing changes | building a profile by hand in a page; mutating the one in the store |

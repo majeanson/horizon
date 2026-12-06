@@ -44,7 +44,7 @@ function SpouseTimingPanel({ household, assumptions, names }: { household: House
       const isCurrent = same(cell.starts, timing.current.starts)
       const mark = isBest && isCurrent ? c.bestIsCurrent : isBest ? c.best : isCurrent ? c.current : cell.feasible ? undefined : c.past
       if (!cell.ok) return { text: c.fails, fail: true, mark, title: formatMoney(cell.worst, lang) }
-      if (!cell.feasible) return { text: formatCompactMoney(cell.worst, lang), mark, title: `${formatMoney(cell.worst, lang)} — ${c.past}` }
+      if (!cell.feasible) return { text: formatCompactMoney(cell.worst, lang), mark, title: `${formatMoney(cell.worst, lang)} · ${c.past}` }
       return { text: formatCompactMoney(cell.worst, lang), heat: hi > lo ? (cell.worst - lo) / (hi - lo) : 1, mark, title: formatMoney(cell.worst, lang) }
     }),
   )

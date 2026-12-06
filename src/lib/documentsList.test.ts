@@ -68,8 +68,8 @@ describe('documentsText', () => {
     const items = documentItems(couple, GUIDE_COPY.fr, urlOf)
     const text = documentsText(items, new Set(['rrq:self']), head('fr'))
     expect(text.split('\n')[0]).toBe(DOCUMENTS_COPY.fr.fileTitle)
-    expect(text).toContain('[x] ' + GUIDE_COPY.fr.docs.rrq.name + ' — Camille')
-    expect(text).toContain('[ ] ' + GUIDE_COPY.fr.docs.rrq.name + ' — Alex')
+    expect(text).toContain('[x] ' + GUIDE_COPY.fr.docs.rrq.name + ' · Camille')
+    expect(text).toContain('[ ] ' + GUIDE_COPY.fr.docs.rrq.name + ' · Alex')
     expect((text.match(/^\[[ x]\] /gm) ?? []).length).toBe(12)
     // a heading each time the owner changes: the household's, then each person's
     expect((text.match(/^== .+ ==$/gm) ?? [])).toEqual([`== ${DOCUMENTS_COPY.fr.household} ==`, '== Camille ==', '== Alex =='])

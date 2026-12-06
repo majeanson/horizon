@@ -52,7 +52,7 @@ interface GlossaryGroup {
 
 const FR_GLOSSARY = {
   title: 'Glossaire',
-  subtitle: 'Les sigles et les mots d’Horizon, en langage clair — avec la page officielle pour aller plus loin.',
+  subtitle: 'Les sigles et les mots d’Horizon, en langage clair, avec la page officielle pour aller plus loin.',
   intro: 'Les sigles viennent des documents officiels : on les retrouve tels quels sur vos relevés. Chaque terme dit ce que c’est, puis où le vérifier.',
   openLink: 'Page officielle',
   nav: 'Aller à un groupe',
@@ -470,7 +470,7 @@ const FR_GLOSSARY = {
 
 const EN_GLOSSARY: typeof FR_GLOSSARY = {
   title: 'Glossary',
-  subtitle: 'Horizon’s abbreviations and its own words, in plain language — with the official page to read next.',
+  subtitle: 'Horizon’s abbreviations and its own words, in plain language, with the official page to read next.',
   intro: 'The abbreviations come from the official documents: you will see them as written on your statements. Each term says what it is, then where to check it.',
   openLink: 'Official page',
   nav: 'Jump to a group',

@@ -29,6 +29,7 @@
     "sources:check": "node scripts/check-sources.ts",
     "figures:check": "node scripts/check-figures.ts",
     "knip": "knip",
+    "lint:copy": "node scripts/copy-lint.mjs",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
@@ -58,6 +59,7 @@
     "satori": "^0.63.2",
     "sharp": "^0.35.6",
     "typescript": "^7.0.2",
+    "typescript-api": "npm:typescript@^5.9.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.170.0"

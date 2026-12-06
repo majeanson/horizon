@@ -60,7 +60,7 @@ export function PlansSection({ onReplace }: { onReplace: (before: Profile) => vo
                 </span>
                 <Cluster>
                   <Chip
-                    ariaLabel={`${c.open} — ${plan.name}`}
+                    ariaLabel={`${c.open} · ${plan.name}`}
                     disabled={same}
                     onClick={async () => {
                       if (!(await confirm({ message: c.openConfirm(plan.name), confirmLabel: c.openLabel, tone: 'default' }))) return
@@ -72,7 +72,7 @@ export function PlansSection({ onReplace }: { onReplace: (before: Profile) => vo
                     {c.open}
                   </Chip>
                   <Chip
-                    ariaLabel={`${c.update} — ${plan.name}`}
+                    ariaLabel={`${c.update} · ${plan.name}`}
                     disabled={same}
                     onClick={async () => {
                       if (!(await confirm({ message: c.updateConfirm(plan.name), confirmLabel: c.updateLabel, tone: 'default' }))) return
@@ -83,7 +83,7 @@ export function PlansSection({ onReplace }: { onReplace: (before: Profile) => vo
                     {c.update}
                   </Chip>
                   <Chip
-                    ariaLabel={`${c.remove} — ${plan.name}`}
+                    ariaLabel={`${c.remove} · ${plan.name}`}
                     onClick={async () => {
                       if (!(await confirm({ message: c.removeConfirm(plan.name), confirmLabel: c.removeLabel, tone: 'danger' }))) return
                       updateProfile((p) => deletePlan(p, plan.name))

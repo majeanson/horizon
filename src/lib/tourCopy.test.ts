@@ -19,9 +19,9 @@ describe('the tour copy', () => {
   })
   it('names the verdict whether or not the answer has an age or a range', () => {
     expect(fr.verdict('60 ans', null)).toMatch(/^Votre réponse : 60 ans\.$/)
-    expect(fr.verdict('60 ans', 'entre 58 et 63 ans selon vos chiffres estimés')).toContain('60 ans — entre 58 et 63')
+    expect(fr.verdict('60 ans', 'entre 58 et 63 ans selon vos chiffres estimés')).toContain('60 ans, entre 58 et 63')
     expect(fr.verdict(null, null)).toContain('déjà')
-    expect(en.verdict('age 60', 'x')).toBe('Your answer: age 60 — x.')
+    expect(en.verdict('age 60', 'x')).toBe('Your answer: age 60, x.')
   })
   it('puts a non-breaking space before every French colon', () => {
     for (const [k, t] of sample(fr)) expect(t, k).not.toMatch(/ :/)

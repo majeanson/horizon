@@ -116,7 +116,7 @@ export function YearTables({
           </Link>
         </p>
       )}
-      <div className="table-wrap table-wrap--pinned" role="region" aria-label={`${r.table.title} — ${label(shown.selection)} (${per === 'month' ? `${unit}, ${c.perMonth.toLowerCase()}` : unit})`} tabIndex={0}>
+      <div className="table-wrap table-wrap--pinned" role="region" aria-label={`${r.table.title} · ${label(shown.selection)} (${per === 'month' ? `${unit}, ${c.perMonth.toLowerCase()}` : unit})`} tabIndex={0}>
         <table>
           <thead>
             <tr>

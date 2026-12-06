@@ -99,7 +99,7 @@ export function BracketFillPanel({ household, fill }: { household: Household; fi
       <p className="field-row__hint">
         {c.current(name(own.choice))}{' '}
         {tab !== tabOf(own.choice) && (
-          <Chip onClick={() => adopt(choiceOf(tab))} ariaLabel={`${c.use} — ${c.names[tab]}`}>
+          <Chip onClick={() => adopt(choiceOf(tab))} ariaLabel={`${c.use} · ${c.names[tab]}`}>
             {c.use}
           </Chip>
         )}

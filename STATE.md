@@ -31,13 +31,13 @@
 | `CLAUDE.md` | the law: how to write code here, the guards, the commands |
 | `ENGINE.md` | the calculation contract: conventions, what is official vs simplified, how trust is earned |
 | `COMPONENTS.md` | the shared-UI inventory, paired with the `/dev/kit` gallery |
+| `VOICE.md` | how the copy sounds, and the copy lint (`npm run lint:copy`) that CI holds it to |
 | `EXAMPLES.md` | *generated* (`npm run examples`) — every example household printed: inputs, pension calculations, year-by-year table, a witness year for a tax calculator, and how to counter-verify each |
 | `SOURCES.md` | *generated* (`npm run sources`) — every government parameter, its official page and retrieval date |
 | `SOURCES.en.md` | *generated* (`npm run sources`) — the same table in English, each page linked in its English edition |
 
 **The checkbox convention** (repo-wide): `- [ ]` is **open work**, and lives only in this file ·
-`- [x]` done, with what settles it · `- [~]` parked, with the why · `❓` an open question.
-A checklist someone is meant to copy gets bullets, not boxes.
+`- [x]` done, with what settles it · `- [~]` parked, with the why · `❓` an open question. A checklist someone is meant to copy gets bullets, not boxes.
 
 ## 3. How a phase is closed
 

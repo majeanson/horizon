@@ -23,13 +23,13 @@ export interface DocumentMeta {
 
 export const DOCUMENT_META: Record<Lang, DocumentMeta> = {
   fr: {
-    description: 'Horizon — à quel âge pouvez-vous prendre votre retraite ? Un planificateur pour le Québec, calculé sur les paramètres officiels, dont les données restent sur votre appareil.',
+    description: 'Horizon : à quel âge pouvez-vous prendre votre retraite ? Un planificateur pour le Québec, calculé sur les paramètres officiels, dont les données restent sur votre appareil.',
     ogDescription: 'Quand pouvez-vous prendre votre retraite ? Calculé sur les paramètres officiels du Québec et du Canada ; vos données ne quittent jamais votre appareil.',
     ogLocale: 'fr_CA',
     manifest: '/manifest.webmanifest',
   },
   en: {
-    description: 'Horizon — at what age can you retire? A planner for Québec, calculated on the official parameters; your data stays on your device.',
+    description: 'Horizon: at what age can you retire? A planner for Québec, calculated on the official parameters; your data stays on your device.',
     ogDescription: 'When can you retire? Calculated on the official Québec and Canadian parameters; your data never leaves your device.',
     ogLocale: 'en_CA',
     manifest: '/manifest.en.webmanifest',

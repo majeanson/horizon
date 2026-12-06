@@ -131,7 +131,7 @@ export function withFrontDoorCard(shell: Response, url: URL, lang: ShareLang): R
             tag('property', 'og:image:type', 'image/png'),
             tag('property', 'og:image:width', '1200'),
             tag('property', 'og:image:height', '630'),
-            tag('property', 'og:image:alt', `${c.siteName} — ${c.ogGenericDescription}`),
+            tag('property', 'og:image:alt', `${c.siteName} · ${c.ogGenericDescription}`),
             tag('name', 'twitter:image', image),
           ].join(''),
           { html: true },

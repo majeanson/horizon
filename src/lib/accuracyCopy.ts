@@ -64,7 +64,7 @@ const EN: AccuracyCopy = {
     'No probability is announced: no official source backs one.',
     'The GIS is not rounded to the dollar the way the estimator does it, and residence in Canada is reduced to one start year.',
     'A figure not read off a document is marked unconfirmed, and the answer says how far it would move.',
-    'What children and care cost is an estimate or your own amount, never a rate to count on.',
+    'What children and care cost is an estimate or your own amount, not a rate to count on.',
   ],
   seeFigures: 'See the official pages (Parameters used)',
   seeSources: 'SOURCES.en.md: every figure and its page',

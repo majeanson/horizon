@@ -149,7 +149,7 @@ export function sheetView(model: SheetModel, lang: Lang, words: SheetWords, birt
         shareText: s.amount === null || SLOT_GROUP[s.kind] !== 'investable' || model.investable <= 0 ? null : words.slots.share(pct(s.amount / model.investable)),
         extra: s.startAge === null ? '' : words.slots.pensionStart(words.value.age(String(s.startAge))),
         note: s.label !== null ? s.label : s.confirmed === null ? '' : s.confirmed ? words.slots.confirmed : words.slots.estimated,
-        editLabel: `${title}${owner ? `, ${owner}` : ''} — ${words.slots.edit}`,
+        editLabel: `${title}${owner ? `, ${owner}` : ''} · ${words.slots.edit}`,
         to: s.fact === null ? '/profil' : profilFact(s.fact),
         confirmed: s.confirmed,
       },
@@ -173,7 +173,7 @@ export function sheetView(model: SheetModel, lang: Lang, words: SheetWords, birt
   const tags = [...(model.diversified ? [words.slots.tags.diversified] : []), ...(model.mortgageFree ? [words.slots.tags.mortgageFree] : [])]
 
   const guide = GUIDE_COPY[lang]
-  const factName = (owner: string, kind: FactKind): string => `${guide.kind[kind]} — ${owner === 'household' ? guide.guide.householdOwner : guide.guide.owner(nameOf(owner))}`
+  const factName = (owner: string, kind: FactKind): string => `${guide.kind[kind]} · ${owner === 'household' ? guide.guide.householdOwner : guide.guide.owner(nameOf(owner))}`
   const items: MoverView[] = model.sharpen.movers.map((m) => ({ key: m.fact.id, concept: FACT_CONCEPT[m.fact.kind], name: factName(m.fact.owner, m.fact.kind), swingText: words.sharpen.swing(m.years), to: profilFact(m.fact.id) }))
   const remainingText = model.sharpen.remaining > 0 ? words.sharpen.remaining(model.sharpen.remaining) : words.sharpen.allDone
   const sharpenNote =

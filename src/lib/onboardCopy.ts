@@ -115,8 +115,8 @@ const FR: OnboardCopy = {
     payment: 'Paiement mensuel',
   },
   ifSkipped: {
-    savings: 'Sans chiffre, on suppose 0 $ — votre réponse sera prudente.',
-    pension: 'Sans régime, aucune rente d’employeur n’est comptée — votre réponse sera prudente.',
+    savings: 'Sans chiffre, on suppose 0 $. Votre réponse sera prudente.',
+    pension: 'Sans régime, aucune rente d’employeur n’est comptée. Votre réponse sera prudente.',
     home: 'Sans maison, ni sa valeur ni son hypothèque ne sont comptées.',
     spending: 'Sans chiffre, il n’y a pas encore de réponse : les dépenses la fixent.',
     spendingEstimate: 'Sans chiffre, il n’y a pas encore de réponse : « Estimer » en propose un, à remplacer.',
@@ -131,7 +131,7 @@ const FR: OnboardCopy = {
     refineQuick: 'Préciser (départ, régime, maison)',
     assumed: {
       retire: (age, spouseAge) =>
-        spouseAge === null ? `On a supposé un départ à ${age} ans — à vous de le changer.` : `On a supposé un départ à ${age} ans pour vous et à ${spouseAge} ans pour votre partenaire — à vous de les changer.`,
+        spouseAge === null ? `On a supposé un départ à ${age} ans. À vous de le changer.` : `On a supposé un départ à ${age} ans pour vous et à ${spouseAge} ans pour votre partenaire. À vous de les changer.`,
       skipped: 'On n’a compté ni régime d’employeur ni maison pour l’instant.',
     },
     fix: 'Répondre',
@@ -205,8 +205,8 @@ const EN: OnboardCopy = {
     payment: 'Monthly payment',
   },
   ifSkipped: {
-    savings: 'With no figure, we assume $0 — your answer will be cautious.',
-    pension: 'With no plan, no employer pension is counted — your answer will be cautious.',
+    savings: 'With no figure, we assume $0. Your answer will be cautious.',
+    pension: 'With no plan, no employer pension is counted. Your answer will be cautious.',
     home: 'With no home, neither its value nor its mortgage is counted.',
     spending: 'With no figure there is no answer yet: spending sets it.',
     spendingEstimate: 'With no figure there is no answer yet: “Estimate” offers one, to be replaced.',
@@ -221,7 +221,7 @@ const EN: OnboardCopy = {
     refineQuick: 'Refine (retirement age, plan, home)',
     assumed: {
       retire: (age, spouseAge) =>
-        spouseAge === null ? `We assumed you stop at ${age} — yours to change.` : `We assumed you stop at ${age} and your partner at ${spouseAge} — yours to change.`,
+        spouseAge === null ? `We assumed you stop at ${age}. You can change it.` : `We assumed you stop at ${age} and your partner at ${spouseAge}. You can change them.`,
       skipped: 'No employer plan and no home are counted for now.',
     },
     fix: 'Answer',

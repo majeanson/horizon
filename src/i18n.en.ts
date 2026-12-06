@@ -211,7 +211,7 @@ export const EN: typeof FR = {
     rules: 'Plan rules',
     rulesHint: 'Prefilled for RREGOP from Retraite Québec. For another plan, copy them from your booklet.',
     accrual: 'Accrual rate per year of service',
-    accrualHint: 'The percentage in your booklet’s pension formula — often the “accrual rate” line.',
+    accrualHint: 'The percentage in your booklet’s pension formula. Often the “accrual rate” line.',
     maxService: 'Maximum years of service',
     maxServiceNone: 'No maximum',
     averaging: 'Years of the average salary',
@@ -258,7 +258,7 @@ export const EN: typeof FR = {
       neutral: 'Neutral',
       bold: 'Aggressive',
       custom: 'Custom',
-      confirmReplace: (name: string) => `A Custom scenario is already kept aside. Keep your current values — inflation, wages, returns, horizon — instead, before switching to the ${name} scenario? The old Custom will be replaced.`,
+      confirmReplace: (name: string) => `A Custom scenario is already kept aside. Keep your current values (inflation, wages, returns, horizon) instead, before switching to the ${name} scenario? The old Custom will be replaced.`,
       kept: 'Your custom values are kept: tap “Custom” to go back to them.',
       keptSummary: (summary: string) => `Custom, kept: ${summary}`,
       confirmLabel: 'Replace',
@@ -277,7 +277,7 @@ export const EN: typeof FR = {
       ],
       sourceTitle: 'Where these figures come from',
       source:
-        'Neutral: inflation 2.1%, Canadian equities 6.3%, U.S. equities 6.4%, fixed income 3.2% (FP Canada and the Institute of Financial Planning, 2026 guidelines) — about 5.1% for a 60 / 40 mix, less an estimated 0.6 point of fees. Wage growth: 2.7% a year, the 2.1% inflation plus the 0.6% real growth in earnings that Retraite Québec assumes (QPP actuarial valuation at 31 December 2024). Conservative and Aggressive move those figures by a fixed margin. These are assumptions, neither official figures nor forecasts.',
+        'Neutral: inflation 2.1%, Canadian equities 6.3%, U.S. equities 6.4%, fixed income 3.2% (FP Canada and the Institute of Financial Planning, 2026 guidelines). About 5.1% for a 60 / 40 mix, less an estimated 0.6 point of fees. Wage growth: 2.7% a year, the 2.1% inflation plus the 0.6% real growth in earnings that Retraite Québec assumes (QPP actuarial valuation at 31 December 2024). Conservative and Aggressive move those figures by a fixed margin. These are assumptions, neither official figures nor forecasts.',
     },
     impact: {
       whyTitle: 'Why it matters:',
@@ -354,7 +354,7 @@ export const EN: typeof FR = {
       toAssumptions: 'Go to the assumptions',
     },
     verdict: {
-      caveat: 'Under these assumptions — an estimate, not financial advice.',
+      caveat: 'Under these assumptions: an estimate, not financial advice.',
     },
     compare: {
       label: 'Compare retirement ages',
@@ -370,7 +370,7 @@ export const EN: typeof FR = {
       metric: 'Show',
       netWorth: 'Net worth',
       income: 'Income excluding savings',
-      incomeHint: 'Work, employer pension, QPP, OAS and the Guaranteed Income Supplement (GIS), before tax — without drawing on savings.',
+      incomeHint: 'Work, employer pension, QPP, OAS and the Guaranteed Income Supplement (GIS), before tax, without drawing on savings.',
       netWorthHint: 'The household’s accounts at year end: the RRSP, the TFSA and the non-registered account. The home is not part of it.',
       today: 'Today’s dollars',
       nominal: 'Each year’s dollars',
@@ -395,7 +395,7 @@ export const EN: typeof FR = {
       balancesTitle: 'What the accounts hold',
       balancesHint: 'Year-end balances. What is left of a year is saved: the TFSA first, then the non-registered account.',
       balancesHomeHint: 'The home is stacked on top, apart. It is in neither the net worth nor the end-of-plan amounts.',
-      balance: { rrsp: 'RRSP', tfsa: 'TFSA', nonReg: 'Non-registered', home: 'Home (net value) — outside investments', rrspLocked: 'Locked-in RRSP' },
+      balance: { rrsp: 'RRSP', tfsa: 'TFSA', nonReg: 'Non-registered', home: 'Home (net value): outside investments', rrspLocked: 'Locked-in RRSP' },
       sourcesFigure: (from: number, to: number) => `Income sources from ${from} to ${to}.`,
       balancesFigure: (from: number, to: number) => `Account balances from ${from} to ${to}.`,
     },
