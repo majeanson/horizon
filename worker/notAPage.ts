@@ -38,3 +38,39 @@ export function neverAClientRoute(path: string): boolean {
 export function isHtmlFallbackForNonRoute(path: string, contentType: string | null): boolean {
   return (contentType ?? '').includes('text/html') && neverAClientRoute(path)
 }
+
+// The first segment of every address the app answers: the routes in src/router.tsx ('' is the index; /dev/kit is under 'dev'), the Worker's two
+// share routes (worker/shareRoutes.ts: /partage, /og/scenario) and the hashed build output (/assets). notAPage.test.ts fails when router.tsx
+// gains a top-level path missing here. Anything else is a guess: Cloudflare's log showed probes with no dot getting the shell with a 200
+// (/node_modules/, /vendor/, /health, /wp-admin/), and a person's mistyped /a-propos did the same.
+export const KNOWN_FIRST_SEGMENTS: ReadonlySet<string> = new Set([
+  '',
+  'profil',
+  'hypotheses',
+  'resultats',
+  'decider',
+  'documents',
+  'saisie',
+  'fiche',
+  'partage',
+  'glossaire',
+  'donnees',
+  'dev',
+  'og',
+  'assets',
+])
+
+// React Router matches without regard to letter case (no route sets caseSensitive) and ignores a trailing slash, and it reads the DECODED path:
+// /Profil, /profil/ and /pr%6Ffil all open Profil, so all three are known here.
+export function unknownFirstSegment(path: string): boolean {
+  const first = decoded(path).split('/').filter(Boolean)[0] ?? ''
+  return !KNOWN_FIRST_SEGMENTS.has(first.toLowerCase())
+}
+
+// True when the assets layer answered with the shell for an address the app has no page for, and the plain-text 404 above did not already
+// claim it. index.ts then sends the SAME shell with a 404: a person who mistyped still gets the app, whose `path="*"` takes them to `/`, and a
+// scanner reads a 404. (A browser's navigation never reaches the Worker for these — the assets layer answers it before — so this is mostly
+// what a script sees; the service worker caches a navigation only when it is ok, so a 404 shell never replaces the offline copy.)
+export function isShellForUnknownPath(path: string, contentType: string | null): boolean {
+  return (contentType ?? '').includes('text/html') && !neverAClientRoute(path) && unknownFirstSegment(path)
+}

@@ -155,4 +155,4 @@ official page, and any guard it added has been **planted against its own bug** a
 - **axe finds what no one looked at**: Babillard's `--warn` and `--success` text tokens were under 4.5:1 on a card; they had never been run through it there.
 - **Measure, don't reason**, for layout: screenshot the first screen at 390 px and look.
 - **A budget that keeps its old ceiling after a win is a memory of one** — ratchets fall.
-- **`manualChunks` is a shim under Vite 8** — use `codeSplitting` groups. **A hashed asset that is gone is a 404, never HTML** — or a cache-first worker serves the poison forever.
+- **`manualChunks` is a shim under Vite 8** — use `codeSplitting` groups. **A hashed asset that is gone is a 404, never HTML** — or a cache-first worker serves the poison forever. **An address with no page answers 404** (`worker/notAPage.ts`): a probe shape gets plain text, any other unknown first segment (`/vendor/`, `/a-propos`) the shell with a 404; a new top-level route goes in `KNOWN_FIRST_SEGMENTS` (`notAPage.test.ts` checks).

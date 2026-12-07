@@ -1,4 +1,4 @@
-import { isHtmlFallbackForNonRoute } from './notAPage'
+import { isHtmlFallbackForNonRoute, isShellForUnknownPath } from './notAPage'
 import { withSecurityHeaders } from './securityHeaders'
 import { frontDoorLang, isShareRoute, shareRoute, withFrontDoorCard } from './shareRoutes'
 
@@ -40,6 +40,11 @@ export default {
     // like that (worker/notAPage.ts), so the shell there is a lie. Real files keep their own type.
     if (isHtmlFallbackForNonRoute(path, res.headers.get('content-type'))) {
       return withSecurityHeaders(new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain' } }))
+    }
+    // /vendor/, /health, /a-propos: no dot, but no page either (worker/notAPage.ts). The same shell — a person still lands in the app — with a 404.
+    // A NEW Response with copied headers: the assets response's own are immutable (appending to them was the 500 on a HEAD of `/`, 2026-12-04).
+    if (isShellForUnknownPath(path, res.headers.get('content-type'))) {
+      return withSecurityHeaders(new Response(res.body, { status: 404, statusText: 'Not Found', headers: new Headers(res.headers) }))
     }
     return withSecurityHeaders(res)
   },
