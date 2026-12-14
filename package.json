@@ -32,8 +32,8 @@
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
-    "@fontsource/baloo-2": "^5.3.0",
-    "@fontsource/hanken-grotesk": "^5.3.0",
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/hanken-grotesk": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
@@ -41,25 +41,25 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@cloudflare/workers-types": "^5.20261202.1",
-    "@playwright/test": "^1.65.2",
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "@playwright/test": "^1.66.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
     "happy-dom": "^21.0.4",
     "jsqr": "^1.4.0",
-    "knip": "^6.51.1",
+    "knip": "^6.55.0",
     "satori": "^0.64.3",
     "sharp": "^0.35.6",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.173.1"
   }
 }
