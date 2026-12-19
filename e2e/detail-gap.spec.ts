@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // A person's « D'où vient l'argent » bars can be EMPTY for years — Alex retires first and starts the QPP and the OAS at 70 while the household is paid from

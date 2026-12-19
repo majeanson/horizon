@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // THE APP AS AN INSTALLED APP: one quiet offer to install (a card on the front door, once; a permanent line in the settings), and an installed window that

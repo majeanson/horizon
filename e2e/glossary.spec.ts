@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, seedProfile, switchLanguage } from './seed'
 
 // THE GLOSSARY. A sigle in a hint is a link to its entry: a plain tap says what it is in a small dialog, right where the person is reading, and the way on

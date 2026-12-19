@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from './test'
 import { savedProfile, seedProfile } from './seed'
 
 // « Importer un relevé de banque »: a bank's CSV counted by category over the last twelve complete months, read on the device. The person ticks what is spending and uses the total.

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // THE POLISH LAYER, as behaviour: what the small movements and the better inputs DO, not how they look (the look is in styles/motion.css and was read in screenshots). Every check here

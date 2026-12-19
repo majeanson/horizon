@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // « VISITE GUIDÉE ». A chip on the answer card opens a two-step walk through the reader's OWN answer (`?visite=1..2`): a bar docked at the foot of Résultats

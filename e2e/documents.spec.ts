@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { blankSeed, seedProfile, showAllSections } from './seed'
 
 // « Documents à rassembler »: the list a person works through BEFORE typing — ticked on this device, printable, downloadable — and the ways to it.

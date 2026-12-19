@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, seedProfile, type SeedProfile } from './seed'
 
 // Over the year-by-year table, a plan that runs out of money says WHEN, in words — the red rows alone were a wall of colour.

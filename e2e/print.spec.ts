@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { EXAMPLE, blankSeed, seedProfile } from './seed'
 
 // THE PRINTED PLAN: one short page (two at most), the same whichever view is open — the answer, its dates, what it can spend, the assumptions, the plan in one line, the ages compared and how firm

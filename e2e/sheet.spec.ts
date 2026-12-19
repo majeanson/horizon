@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { blankSeed, EXAMPLE, PROFILE_KEY, seedProfile } from './seed'
 import { expectNoHorizontalOverflow } from './overflow'
 

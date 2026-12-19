@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, blankSeed, seedProfile } from './seed'
 
 // « COMMENT S'Y RETROUVER » — the guide to the whole app lives on the home page (it was a chip under the answer, about that one page): each place and what it is for, in a few lines,

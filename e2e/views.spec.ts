@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { seedProfile } from './seed'
 
 // Two pages, ONE level of cards each (2026-10-19): Résultats is the answer, then its proof under a heading; « Décider » is a tab of its own — the what-ifs and the strategies.

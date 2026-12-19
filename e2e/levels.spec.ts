@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { blankSeed, EXAMPLE, seedProfile, type SeedProfile } from './seed'
 
 // « Je ne connais pas mes chiffres » — a level (modeste · moyen · aisé) fills every blank figure from what Statistics Canada says households of

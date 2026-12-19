@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // The content Phase 16 added only exists once something is OPENED — a fold, a dialog — so the page-level axe run (a11y.spec.ts) never saw it. Here each is opened and read in the six display

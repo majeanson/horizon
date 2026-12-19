@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // THE ACCORDION (components/Accordion.tsx): a long page read one block at a time. Hypothèses and Preuve at every width, Décider's strategies, and Profil on a phone (a wide

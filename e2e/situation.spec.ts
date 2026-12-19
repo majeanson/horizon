@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { blankSeed, EXAMPLE, openSituation, seedProfile, type SeedProfile } from './seed'
 
 // « Ma situation » — a few yes / no questions decide what the profile form shows: a household with no employer plan sees no plan section,

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { seedProfile } from './seed'
 
 // The ways of starting the pensions: a table on a wide screen, closed cards on a phone, and the reader's choice (`bt`) wins over the width.

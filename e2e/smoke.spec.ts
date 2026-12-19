@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page } from './test'
 import { expectNoHorizontalOverflow } from './overflow'
 import { slowCpu, switchLanguage } from './seed'
 

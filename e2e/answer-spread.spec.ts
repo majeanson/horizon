@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { seedProfile, switchLanguage } from './seed'
 
 // The answer as a range, over the two blocks of « Solidité »: the lowest and highest age across the three scenarios and the market paths, once both searches are in.

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { blankSeed, seedProfile } from './seed'
 
 // LA QUESTION DU JOUR — the front door asks a ready household ONE question per visit: the unconfirmed figure that most narrows the answer.

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // WHAT CHANGES LITTLE FOR THIS HOUSEHOLD CLOSES (Décider). The strategies are read one at a time (components/Accordion.tsx): « Fonte du REER » keeps its title and, for a

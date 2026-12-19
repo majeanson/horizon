@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { EXAMPLE, PROFILE_KEY, seedProfile } from './seed'
 
 // « OÙ VIENT L'ARGENT » AND « OÙ VA-T-IL », by the year and by the month: the Détail view draws the sources, then where the money goes, and reads ONE year in words under both

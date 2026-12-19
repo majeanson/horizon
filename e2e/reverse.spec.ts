@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { seedProfile } from './seed'
 
 // « ARRÊTER À L'ÂGE DE MON CHOIX » — the plan asked the other way round, under « Décider ». An age to aim at; below the age that works it names four changes, each enough on its own and each

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { expectNoHorizontalOverflow } from './overflow'
 import { EXAMPLE, seedProfile, type SeedProfile } from './seed'
 

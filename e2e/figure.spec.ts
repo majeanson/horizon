@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // « D'où vient ce chiffre ? » (components/Figure.tsx): a computed figure opens, in place, its formula with this household's numbers, each input as a door to its

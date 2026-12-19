@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { EXAMPLE, savedProfile, seedProfile } from './seed'
 
 // THE LOCKED-IN PART OF THE REER (an RVER's employer share, a CRI, a FRV). Most people have none, so it is ONE folded line under the

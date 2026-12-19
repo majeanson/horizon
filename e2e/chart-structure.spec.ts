@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from './test'
 import { seedProfile } from './seed'
 
 // THE STRUCTURE OF EVERY CHART, AS A BROWSER RENDERS IT. Not a screenshot: pixels differ from one operating system's fonts to the next's (CI runs Linux, this is written on Windows), so a baseline image

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { seedProfile } from './seed'
 
 // A tap that lands on a section must SHOW it: on a phone, « D'où vient l'argent » scrolled its panel under the top bar and the pinned map, and what was left on

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, savedProfile, seedProfile } from './seed'
 import { trackJobs } from './jobs'
 

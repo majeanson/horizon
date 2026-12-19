@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, savedProfile, seedProfile } from './seed'
 
 // « COLLER MON RELEVÉ »: the earnings table pasted as text — read on the device, shown before it is applied, marked confirmed once it is.

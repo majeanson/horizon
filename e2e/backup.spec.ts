@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { seedProfile } from './seed'
 
 // The backup nudge speaks up after an HOUR of typing that no copy has left the device, and Profil always says when the last copy was made.

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { EXAMPLE, blankSeed, savedProfile, seedProfile } from './seed'
 
 // THE WHOLE PROFILE, WITH NO MOUSE.

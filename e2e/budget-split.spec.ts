@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, savedProfile, seedProfile } from './seed'
 
 // THE BUDGET, ENTERED TOGETHER OR SEPARATE: a couple can type one household figure, or the joint account (outside the mortgage) and each person's own spending. The plan

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { seedProfile } from './seed'
 
 // « Copier le résumé » — the answer as plain text on the clipboard, for a message or an email. Read from the card as it is on screen.

@@ -1,10 +1,9 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, THIS_YEAR } from './test'
 import { blankSeed, savedProfile, seedProfile, showAllSections, type SeedProfile } from './seed'
 
 // Children: past, current and still to come — and what a child costs, from Statistics Canada, as a suggestion that never overrides a typed figure.
 
 type Seed = { household: { persons: { salaryToday: number }[]; children: number[]; childSpending?: unknown } }
-const THIS_YEAR = new Date().getFullYear()
 
 const couple = (): SeedProfile => {
   const p = blankSeed() as unknown as Seed & { household: { livesAlone: boolean; persons: Record<string, unknown>[] } }

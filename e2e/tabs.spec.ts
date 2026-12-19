@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from './test'
 import { blankSeed, EXAMPLE, seedProfile, type SeedProfile } from './seed'
 
 // EVERY TAB IS REACHABLE, AND THE CHOSEN ONE SHOWS (Marc, 2026-10-19). Two halves:

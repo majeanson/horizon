@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { expectNoHorizontalOverflow } from './overflow'
 import { ORIGIN } from './origin'
 import { EXAMPLE_IDS } from '../src/engine/golden/examples'

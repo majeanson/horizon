@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { blankSeed, EXAMPLE, seedProfile, type SeedProfile } from './seed'
 
 // COMPLEXITY, as a ratchet: what a first-time visitor FACES on each route before opening anything — the interactive controls

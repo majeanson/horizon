@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // HEADROOM. Scroll down: nothing pinned at the top (the bar, the views' tabs, the sections' map). Scroll up: all of it comes back. The page's own scrolling — a tap on a

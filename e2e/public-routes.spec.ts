@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 
 // WHAT A STRANGER MEETS: every page, opened cold with nothing saved, on a phone and on a desktop. No error in the console, no sideways scroll, exactly one
 // h1, a title that says where they are. An address that is no page lands on the front door; the files a crawler asks for are files, not the app's HTML.

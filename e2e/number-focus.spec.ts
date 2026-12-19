@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // A number box is easy to type into: a zero is emptied on focus (so « 5 » is five, never « 05 » or « 50 »), any other figure is selected whole

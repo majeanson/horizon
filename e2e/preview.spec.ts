@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { seedProfile, blankSeed } from './seed'
 
 // THE PORTFOLIO PREVIEW — `?apercu` (marcportal.com frames `/resultats?apercu`): an invented household's answer, said to be one, from memory only.

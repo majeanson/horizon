@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { blankSeed, savedProfile, seedProfile } from './seed'
 
 // « REPARTIR À NEUF » on the settings page (lib/freshStart.ts): the device as a first visit finds it. Over a profile that looks like somebody's it asks

@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, shiftClock, test, type Page } from './test'
 import { ORIGIN } from './origin'
 import { EXAMPLE, seedProfile } from './seed'
 
@@ -192,6 +192,7 @@ for (const size of [
     const hits = new Map<string, string>()
     for (const s of scenarios) {
       const context = await browser.newContext({ baseURL: ORIGIN, viewport: { width: size.width, height: size.height }, locale: 'fr-CA', timezoneId: 'America/Toronto', storageState: { cookies: [], origins: [{ origin: ORIGIN, localStorage: [{ name: 'horizon-first-answer', value: 'done' }] }] } })
+      await shiftClock(context)
       const page = await context.newPage()
       const cdp = await context.newCDPSession(page)
       // 4× by default (a phone, here); PLACEHOLDER_THROTTLE=16 is CI's runner, itself about 4× slower than a dev machine, slowed 4× again

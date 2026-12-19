@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, savedProfile, seedProfile } from './seed'
 
 // « Mes chiffres et leur calcul »: the ages and the economy, each with the calculation behind it. READ-ONLY — results are where the plan is read, and a figure is changed in

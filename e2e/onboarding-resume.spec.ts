@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { blankSeed, seedProfile } from './seed'
 
 // A first-time visitor who closes the tab at the third question finds the third question when they come back, with the boxes they filled still filled — not the

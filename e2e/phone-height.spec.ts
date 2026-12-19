@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test, type Locator } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // THE PHONE: hit areas a thumb can find, and height not spent twice. (src/styles/phone.css)

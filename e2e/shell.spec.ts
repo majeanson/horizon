@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test'
 import { seedProfile } from './seed'
 
 // The shell is chrome, not content: scrolling the page must never move the top bar or the navigation, at any

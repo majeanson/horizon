@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // THE PROFIL FORM HAS A MAP. A couple's profile is about twenty screens on a phone: a one-line map of its blocks (ProfileMap → SectionNav) is pinned

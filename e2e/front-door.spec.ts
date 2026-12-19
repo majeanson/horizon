@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { EXAMPLE, blankSeed, seedProfile } from './seed'
 
 // THE FRONT DOOR (pages/Accueil.tsx): a first visit reads, in this order and before anything covers it, what Horizon is in one sentence, the question,

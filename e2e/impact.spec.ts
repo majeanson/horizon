@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { savedProfile, seedProfile } from './seed'
 
 // « Ce qui préciserait la réponse » (Ma fiche) — the unconfirmed figures ranked by how far the answer moves, each with a

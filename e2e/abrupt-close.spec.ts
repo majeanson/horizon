@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // A tab closed, an app swiped away or a phone locked in the middle of typing never blurs the box. The figure on screen must still be on the device when the

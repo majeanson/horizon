@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, PROFILE_KEY, blankSeed, savedProfile, seedProfile } from './seed'
 
 // LA PREUVE DE LA PREMIÈRE VISITE — a blank household sees the product working (a real answer for an example household, framed as not theirs) under

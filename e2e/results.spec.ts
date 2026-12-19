@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { EXAMPLE, seedProfile, switchLanguage } from './seed'
 
 // The results page in a real browser: the chart is drawn from the engine's rows and says what the table says, the

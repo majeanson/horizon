@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, PROFILE_KEY, seedProfile } from './seed'
 
 // The late-life care what-if lives in « Décider » (`/decider?essai=care`, it was the « Avenir » view), and what the plan points at for this year closes the answer. The care is a

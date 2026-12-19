@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // « À quel point est-ce précis ? » on the « Vérifier » view: what the calculation was checked against and what it simplifies. Always shown

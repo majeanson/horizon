@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { exampleProfile } from '../src/lib/example'
 import { expectNoHorizontalOverflow } from './overflow'
 import { EXAMPLE, seedProfile, slowCpu } from './seed'

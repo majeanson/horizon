@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, PROFILE_KEY, openSituation, savedProfile, seedProfile, showAllSections } from './seed'
 import { exactBox } from './slider'
 

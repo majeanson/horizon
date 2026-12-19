@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from './test'
 import { savedProfile, seedProfile } from './seed'
 
 // The TFSA room left today: the CRA's January 1 figure less this year's deposits (lib/tfsaRoom.ts). A worksheet — nothing is stored until the result is used.

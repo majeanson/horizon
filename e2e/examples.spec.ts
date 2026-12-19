@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { EXAMPLE_IDS } from '../src/engine/golden/examples'
 import { slowCpu } from './seed'
 import { exactBox } from './slider'

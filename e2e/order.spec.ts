@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, PROFILE_KEY, seedProfile, showAllSections } from './seed'
 
 // THE ORDER OF THE PAGES is a promise: what the person is asked comes in the order they would answer it — who, what applies, the people (income, then the age

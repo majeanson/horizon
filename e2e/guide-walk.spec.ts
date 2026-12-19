@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // « TOUT CONFIRMER PAS À PAS » ON THE FORM ITSELF. The form is an accordion (components/Accordion.tsx): on a phone one block is open at a time, and on a wide

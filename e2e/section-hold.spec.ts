@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // A tapped section KEEPS its place while the page settles (lib/motion.ts `scrollToSection`). The page scrolls inside #root, and a worker's answer replacing a

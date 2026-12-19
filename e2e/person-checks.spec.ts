@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from './test'
 import { savedProfile, seedProfile } from './seed'
 
 // « Vérifier avec mes relevés »: the year's net pay against what the salary leaves, and what was put into an account against what it is worth. Checks only — the plan never reads them.

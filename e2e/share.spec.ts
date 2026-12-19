@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, shiftClock, test } from './test'
 import { EXAMPLE, seedProfile } from './seed'
 
 // « PARTAGER CE SCÉNARIO ». A chip on the answer card copies a link that carries the age and the household type and NOTHING else
@@ -31,6 +31,7 @@ test.describe('golden couple', () => {
 
     // A fresh context: no profile, no storage — what the spouse sees.
     const fresh = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+    await shiftClock(fresh)
     const other = await fresh.newPage()
     await other.goto(url.pathname + url.search)
     await expect(other.getByRole('heading', { level: 1, name: 'Un scénario partagé' })).toBeVisible()

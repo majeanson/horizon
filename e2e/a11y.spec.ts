@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page } from './test'
 import { EXAMPLE, seedProfile, showAllSections } from './seed'
 
 // Accessibility, as a gate: axe-core runs over every page in the display states a reader can
