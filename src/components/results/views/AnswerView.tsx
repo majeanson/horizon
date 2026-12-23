@@ -99,11 +99,12 @@ export function AnswerView({ m }: { m: ResultsModel }) {
           <Accordion ids={ANSWER_BLOCKS} open={cardsOpen} onOpen={(id) => setCartes(id ?? 'none')}>
           {/* The answer is a card like the two under it (Marc, 2026-10-20): « Tout fermer » shuts it to its title and the glance in one line. */}
           <AccordionItem id="verdict" title={rc.nav.reponse} summary={answerPending ? undefined : closedAnswer} concept="reponse" nav={false} className="results-section verdict-card">
-          <div className={'verdict' + (answer.busy ? ' is-busy' : '')} aria-live="polite" aria-busy={answer.busy || undefined}>
-            {answerPending ? (
-              <VerdictSkeleton m={m} />
-            ) : (
-              <>
+          <div className={'verdict' + (answer.busy ? ' is-busy' : '')} aria-busy={answer.busy || undefined}>
+            {/* The sentence ALONE is announced, and whole (its age is one span per digit): a region around the card read out every fold a reader opened. Always mounted, empty
+                while the first answer is worked out (lib/toast.tsx says why). Polite even while busy: the last sentence stays put until the new one lands, and React writes
+                the new text (a child) before it would switch an « off » back (its parent). */}
+            <div aria-live="polite" aria-atomic="true">
+              {!answerPending && (
               <p className="verdict__line">
                 {sentenceAfter === undefined ? (
                   sentenceBefore
@@ -124,6 +125,12 @@ export function AnswerView({ m }: { m: ResultsModel }) {
                   </>
                 )}
               </p>
+              )}
+            </div>
+            {answerPending ? (
+              <VerdictSkeleton m={m} />
+            ) : (
+              <>
               <AnswerGlance m={m} />
               {retiredGlance ? (
                 <>

@@ -33,6 +33,32 @@ test('the chart draws one line per comparison, a marker for each retirement, and
   expect(problems).toEqual([])
 })
 
+// The live region used to wrap the whole card, so opening a fold put its content (a chart, a story) into it. Only the sentence is announced, and as one sentence.
+test('only the answer’s sentence is announced: its live region is there before the answer, and holds no control and no chart', async ({ page }) => {
+  // whether the region was on the page, empty, while the answer was worked out (a region inserted with its text is often not announced)
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (!document.querySelector('#verdict .skeleton--verdict')) return
+      const region = document.querySelector<HTMLElement>('#verdict [aria-live="polite"]')
+      ;(window as unknown as { waiting: unknown }).waiting = region && { text: region.textContent, height: region.offsetHeight }
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await page.goto('/resultats?dates=1')
+  const card = page.locator('#verdict')
+  await expect(card.locator('.verdict__age')).toHaveText('60 ans', { timeout: 30_000 })
+  const chart = card.locator('figure.chart')
+  await expect(chart).toBeVisible({ timeout: 30_000 })
+
+  const region = card.locator('[aria-live]')
+  await expect(region).toHaveCount(1)
+  await expect(region).toHaveAttribute('aria-live', 'polite')
+  await expect(region).toHaveAttribute('aria-atomic', 'true')
+  await expect(region.locator('.verdict__line')).toContainText('60 ans')
+  await expect(region.locator('button, a, details')).toHaveCount(0)
+  expect(await chart.evaluate((el) => el.closest('[aria-live]') === null)).toBe(true)
+  expect(await page.evaluate(() => (window as unknown as { waiting: unknown }).waiting)).toEqual({ text: '', height: 0 })
+})
+
 test('hovering the chart shows the year, the ages and each scenario’s exact figure', async ({ page }) => {
   await page.goto('/resultats?cartes=all')
   const plot = page.locator('.chart-panel .chart__plot')
