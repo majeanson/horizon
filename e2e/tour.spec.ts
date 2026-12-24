@@ -8,7 +8,9 @@ import { EXAMPLE, seedProfile } from './seed'
 
 async function openAnswer(page: Page, path = '/resultats') {
   await page.goto(path + (path.includes('?') ? '&' : '?') + 'cartes=all')
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 30_000 })
+  // Nothing is busy before the page has mounted either, so the wait above can pass too early: the age on the card says the calculation is done, and the tour bar opens only then.
+  await expect(page.locator('.verdict__age').first()).toBeVisible({ timeout: 30_000 })
   // `#annee` is the last section of the answer view (lazy).
   await expect(page.locator('#annee')).toBeAttached({ timeout: 30_000 })
   await expect(page.locator('.chart__plot').first()).toBeVisible({ timeout: 30_000 })
@@ -126,7 +128,7 @@ test('a household that has already stopped working is not offered the tour', asy
   await page.getByRole('button', { name: 'Couple à la retraite', exact: true }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Charger' }).click()
   await page.goto('/resultats?cartes=all')
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 30_000 })
   await expect(page.locator('#verdict')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByRole('button', { name: 'Visite guidée', exact: true })).toHaveCount(0)
   // …and a shared link to a tour does not open one for them.

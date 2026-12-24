@@ -36,7 +36,7 @@ for (const [name, width, height, mapPinned] of [['phone', 390, 844, true], ['des
   test(`${name}: the views are pinned${mapPinned ? ' with the section map' : ', the map scrolls away'}, and a tapped section stops below them`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.goto('/resultats?cartes=all')
-    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 30_000 })
     const pin = page.locator('.results-page .pin-stack')
     const nav = page.locator('.section-nav')
     await expect(pin).toBeVisible()

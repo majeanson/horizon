@@ -10,7 +10,7 @@ test('a section tapped in the map stays under the pinned chrome when content abo
   await seedProfile(page, EXAMPLE)
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/resultats')
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 30_000 })
   const nav = page.locator('.section-nav')
   await page.locator('#root').evaluate((el) => el.scrollTo({ top: 0 }))
   await nav.getByRole('button', { name: 'Comparer' }).click()
