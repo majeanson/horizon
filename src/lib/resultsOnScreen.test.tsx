@@ -1,12 +1,18 @@
 import { act, cleanup, render, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CareView } from '../components/results/CareView.tsx'
 import { ReverseView } from '../components/results/ReverseView.tsx'
 import { SaveView } from '../components/results/SaveView.tsx'
+import { SpendView } from '../components/results/SpendView.tsx'
 import { GOLDEN_ASSUMPTIONS, GOLDEN_HOUSEHOLD } from '../engine/golden/household.fixture.ts'
+import { CARE_START } from './careModel.ts'
 import { saveAsFile } from './download.ts'
+import { FUTURE_COPY } from './futureCopy.ts'
+import { formatMoney } from './money.ts'
 import { RESULTS_COPY } from './resultsCopy.ts'
 import { REVERSE_COPY } from './reverseCopy.ts'
 import { defaultProfile, type Profile } from './schema.ts'
+import { forgetKeptAnswers } from './useOffThread.ts'
 import { useRuns } from './useRuns.ts'
 
 // RESULTS ON SCREEN, the review of 2026-10-19: what a figure on the page is read against, and what a download leaves behind.
@@ -114,5 +120,76 @@ describe('a figure held while a new age is worked out says the age it was worked
     rerender(<SaveView {...props} age={62} />)
     expect(container.textContent).toContain(q.why(61))
     expect(container.textContent).not.toContain(q.why(62))
+  })
+})
+
+// Each card used to be ONE live region: slider, hints, caveat and button were all read out at every answer. Only its sentence is, from an element that is there before the answer.
+describe('a what-if card announces its sentence alone', () => {
+  beforeEach(forgetKeptAnswers)
+  const noop = () => {}
+  const plan = { household: GOLDEN_HOUSEHOLD, assumptions: GOLDEN_ASSUMPTIONS }
+  const ages = { ...plan, onAge: noop, minAge: 50, maxAge: 70 }
+  const own = GOLDEN_HOUSEHOLD.spending.retiredToday
+  const spendCard = (spend: number) => <SpendView {...plan} spend={spend} onSpend={noop} earliest={60} now={false} maxAge={70} />
+  const careCard = <CareView {...plan} care={CARE_START} onCare={noop} earliest={60} age={60} maxAge={70} />
+  const q = RESULTS_COPY.fr.questions
+  const care = FUTURE_COPY.fr.care
+  const reverse = REVERSE_COPY.fr
+  const dollars = (n: number) => formatMoney(n, 'fr')
+  const levers = { spend: { current: 60_000, max: null }, save: null, earliest: 63, partTime: null, returns: null }
+  const cared = { now: false, age: 60, ok: true, firstShortfallYear: null, worthWith: 1, worthWithout: 1, unmet: 0 }
+
+  const regionOf = (container: HTMLElement) => {
+    const root = container.querySelector('.answer')!
+    expect(root.hasAttribute('aria-live')).toBe(false)
+    expect(root.hasAttribute('aria-busy')).toBe(true) // the browser specs wait on it
+    const regions = root.querySelectorAll('[aria-live]')
+    expect(regions.length).toBe(1)
+    expect(regions[0].getAttribute('aria-live')).toBe('polite')
+    expect(regions[0].getAttribute('aria-atomic')).toBe('true')
+    expect(regions[0].querySelector('input, button, a, ul, details, [role="slider"], [role="status"]')).toBeNull()
+    return regions[0]
+  }
+  /** The worker's answer. ReverseView asks two questions (its « wait » curve has a worker of its own), so `what` picks one. */
+  const answerWith = (data: unknown, what?: string) => {
+    act(() => void vi.advanceTimersByTime(2000))
+    const asked = FakeWorker.all.filter((w) => what === undefined || w.posted.some((m) => (m as { req?: { what?: string } }).req?.what === what))
+    act(() => asked.at(-1)!.say(data))
+  }
+
+  it.each([
+    { name: 'spend: an age', card: spendCard(own + 5000), data: { retiredToday: own + 5000, earliest: 62, now: false }, says: q.spend.at(dollars(own + 5000), 62), outside: q.spend.caveat },
+    { name: 'spend: right now', card: spendCard(own - 5000), data: { retiredToday: own - 5000, earliest: 50, now: true }, says: q.spend.now(dollars(own - 5000)), outside: q.spend.caveat },
+    { name: 'spend: no age', card: spendCard(own + 9000), data: { retiredToday: own + 9000, earliest: null, now: false }, says: q.spend.none(dollars(own + 9000), 70), outside: q.spend.caveat },
+    { name: 'save: an amount', card: <SaveView {...ages} age={61} />, data: { answer: { age: 61, extraPerYear: 1200, account: null } }, says: q.save.amount(dollars(1200)), outside: q.save.caveat },
+    { name: 'save: nothing more', card: <SaveView {...ages} age={61} />, data: { answer: { age: 61, extraPerYear: 0, account: null } }, says: q.save.nothing(61), outside: q.save.caveat },
+    { name: 'save: out of reach', card: <SaveView {...ages} age={61} />, data: { answer: { age: 61, extraPerYear: null, account: null } }, says: q.save.unreachable(61), outside: q.save.caveat },
+    { name: 'care: later', card: careCard, data: { ...cared, earliest: 62 }, says: care.later(care.yearsOf(2), 62, 60), outside: care.caveat },
+    { name: 'care: no age', card: careCard, data: { ...cared, earliest: null }, says: care.none(70), outside: care.caveat },
+    { name: 'reverse: it holds', card: <ReverseView {...ages} age={62} />, what: 'reverse', data: { what: 'reverse', answer: { ...levers, age: 62, works: true } }, says: reverse.works(62), outside: reverse.waitTitle },
+    { name: 'reverse: it needs', card: <ReverseView {...ages} age={60} />, what: 'reverse', data: { what: 'reverse', answer: { ...levers, age: 60, works: false } }, says: reverse.needs(60), outside: reverse.waitTitle },
+  ])('$name', ({ card, data, says, outside, what }) => {
+    const { container } = render(card)
+    const region = regionOf(container)
+    expect(region.textContent).toBe('') // waiting: a ghost, hidden from a screen reader, never the answer
+    expect(region.querySelector('[data-ghost]')!.getAttribute('aria-hidden')).toBe('true')
+    answerWith(data, what)
+    expect(regionOf(container)).toBe(region) // the same element: one inserted with its text is often not announced
+    expect(region.textContent).toBe(says) // the sentence and nothing else
+    expect(container.textContent).toContain(outside) // on the card, not in the region
+  })
+
+  it('spend: the held sentence keeps its own amount until the new age lands, and « your own amount » is said from the same element', () => {
+    const { container, rerender } = render(spendCard(own + 5000))
+    const region = regionOf(container)
+    answerWith({ retiredToday: own + 5000, earliest: 62, now: false })
+    rerender(spendCard(own + 9000)) // being worked out: 62 is still the age for the OLD amount
+    expect(container.querySelector('.answer')!.getAttribute('aria-busy')).toBe('true')
+    expect(region.textContent).toBe(q.spend.at(dollars(own + 5000), 62))
+    answerWith({ retiredToday: own + 9000, earliest: 64, now: false })
+    expect(region.textContent).toBe(q.spend.at(dollars(own + 9000), 64))
+    rerender(spendCard(own))
+    expect(regionOf(container)).toBe(region)
+    expect(region.textContent).toBe(q.spend.sameAmount + ' ' + q.spend.current)
   })
 })

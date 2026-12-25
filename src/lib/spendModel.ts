@@ -17,11 +17,18 @@ export const withRetiredSpending = (h: Household, retiredToday: number): Househo
 export const spendEarliest = (household: Household, assumptions: Assumptions, retiredToday: number): number | null =>
   retireAt(withRetiredSpending(household, retiredToday), assumptions, { stopAtFirstOk: true }).earliestOk
 
+export interface SpendAnswer {
+  /** The spending it was worked out FOR: an answer held while another amount is worked out is worded with its own, never the slider's. */
+  retiredToday: number
+  earliest: number | null
+  now: boolean
+}
+
 /** The earliest age AND whether it is « dès maintenant » (stopping today works): what the spending view says. */
-export function spendAnswer(household: Household, assumptions: Assumptions, retiredToday: number): { earliest: number | null; now: boolean } {
+export function spendAnswer(household: Household, assumptions: Assumptions, retiredToday: number): SpendAnswer {
   const h = withRetiredSpending(household, retiredToday)
   const earliest = retireAt(h, assumptions, { stopAtFirstOk: true }).earliestOk
-  return { earliest, now: worksNow(h, assumptions, earliest) }
+  return { retiredToday, earliest, now: worksNow(h, assumptions, earliest) }
 }
 
 /** `?spend=` → a spending the slider can hold (rounded to its step, inside its reach), or null for anything unreadable. */

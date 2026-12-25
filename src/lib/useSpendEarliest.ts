@@ -1,6 +1,6 @@
 import type { Assumptions, Household } from '../engine/types.ts'
 import type { SpendEarliestMessage, SpendEarliestRequest } from './spendEarliest.job.ts'
-import { spendAnswer } from './spendModel.ts'
+import { spendAnswer, type SpendAnswer } from './spendModel.ts'
 import { useOffThread, type Answer } from './useOffThread.ts'
 import { engineWorker } from './engineWorker.ts'
 
@@ -9,8 +9,8 @@ import { engineWorker } from './engineWorker.ts'
 // reader. It starts a beat behind the page's `now` work ('idle'): this answer sits under the verdict and must not race it.
 // The answer is boxed (`{ earliest }`): « no age works » is a null the hook must deliver, not a missing value.
 
-export function useSpendEarliest(household: Household, assumptions: Assumptions, retiredToday: number, enabled: boolean): Answer<{ earliest: number | null; now: boolean }> {
-  const answer = useOffThread<SpendEarliestRequest, SpendEarliestMessage, { earliest: number | null; now: boolean }>(
+export function useSpendEarliest(household: Household, assumptions: Assumptions, retiredToday: number, enabled: boolean): Answer<SpendAnswer> {
+  const answer = useOffThread<SpendEarliestRequest, SpendEarliestMessage, SpendAnswer>(
     { household, assumptions, retiredToday },
     () => engineWorker('spendEarliest'),
     () => spendAnswer(household, assumptions, retiredToday),

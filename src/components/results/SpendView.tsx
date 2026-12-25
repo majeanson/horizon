@@ -52,6 +52,8 @@ export function SpendView({
   const busy = !isCurrent && answer.busy
   // « Dès maintenant » rather than the first age tried: today already works, so there is nothing to wait for.
   const rightNow = isCurrent ? now : (answer.value?.now ?? false)
+  // An answer held while a new amount is worked out is the OLD amount's: its sentences say the amount it was worked out FOR.
+  const said = isCurrent ? spend : (answer.value?.retiredToday ?? spend)
   const money = (n: number) => formatMoney(n, lang)
   const keep = () => {
     updateProfile((p) => setSpending(p, { retiredToday: spend }))
@@ -68,7 +70,7 @@ export function SpendView({
           : q.sameAge(money(current))
 
   return (
-    <div className="surface answer" aria-live={busy ? 'off' : 'polite'} aria-busy={busy}>
+    <div className="surface answer" aria-busy={busy}>
       <Slider
         label={q.label}
         value={spend}
@@ -88,21 +90,24 @@ export function SpendView({
       )}
       {/* At the profile's own amount the answer IS the one at the top of the page: say so and invite the slide, instead of
           printing the same age a third time. */}
-      {isCurrent ? (
-        <p className="answer__note">
-          {q.sameAmount} {q.current}
-        </p>
-      ) : age === undefined ? (
-        // the answer about to come, in its own sentence with the earliest age as a stand-in (ghost text): the card is already its size
-        <p className="skeleton-as-answer__big">
-          <SkeletonText>{q.at(money(spend), earliest ?? 60)}</SkeletonText>
-        </p>
-      ) : age === null ? (
-        <p className="answer__big answer__big--short"><CountUp>{q.none(money(spend), maxAge)}</CountUp></p>
-      ) : (
-        <p className="answer__big"><CountUp>{rightNow ? q.now(money(spend)) : q.at(money(spend), age)}</CountUp></p>
-      )}
-      <p className="answer__note">{q.perMonth(money(spend / 12))}</p>
+      {/* The sentence ALONE is announced (AnswerView says why): always mounted, polite even while busy, since the held sentence stays put until the new one lands. */}
+      <div aria-live="polite" aria-atomic="true">
+        {isCurrent ? (
+          <p className="answer__note">
+            {q.sameAmount} {q.current}
+          </p>
+        ) : age === undefined ? (
+          // the answer about to come, in its own sentence with the earliest age as a stand-in (ghost text): the card is already its size
+          <p className="skeleton-as-answer__big">
+            <SkeletonText>{q.at(money(spend), earliest ?? 60)}</SkeletonText>
+          </p>
+        ) : age === null ? (
+          <p className="answer__big answer__big--short"><CountUp>{q.none(money(said), maxAge)}</CountUp></p>
+        ) : (
+          <p className="answer__big"><CountUp>{rightNow ? q.now(money(said)) : q.at(money(said), age)}</CountUp></p>
+        )}
+      </div>
+      <p className="answer__note">{q.perMonth(money(said / 12))}</p>
       {!isCurrent && (
         <>
           {delta !== null ? (

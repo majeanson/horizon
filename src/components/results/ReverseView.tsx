@@ -45,31 +45,33 @@ export function ReverseView({
   const waitFrom = regret === null ? -1 : regret.points.findIndex((p) => p.gain !== null)
   const waitRows = regret === null || waitFrom < 0 ? [] : regret.points.slice(waitFrom, waitFrom + WAIT_ROWS)
   return (
-    <div className="surface answer reverse" aria-live={busy ? 'off' : 'polite'} aria-busy={busy}>
+    <div className="surface answer reverse" aria-busy={busy}>
       <NumberSlider kind="int" label={c.age} help="saveTargetAge" min={minAge} max={maxAge} step={1} value={age} onChange={onAge} />
       {busy && r !== null && (
         <p className="bridge__updating" role="status">
           {c.updating}
         </p>
       )}
+      {r === null && <SkeletonStatus />}
+      {/* The sentence ALONE is announced (AnswerView says why): always mounted, polite even while busy, since the held sentence stays put until the new one lands. */}
+      <div aria-live="polite" aria-atomic="true">
+        {r === null ? (
+          <p key="wait" className={expectWorks ? 'skeleton-as-answer__big' : 'skeleton-as-answer__note'}>
+            <SkeletonText>{expectWorks ? c.works(age) : c.needs(age)}</SkeletonText>
+          </p>
+        ) : (
+          <p className={r.works ? 'answer__big' : 'answer__note'}>{r.works ? c.works(r.age) : c.needs(r.age)}</p>
+        )}
+      </div>
       {r === null ? (
         // the answer about to come, in its own sentences with likely figures (ghost text): « it works » is two lines, « it needs » a list of five
         <>
-          <SkeletonStatus />
           {expectWorks ? (
-            <>
-              <p className="skeleton-as-answer__big">
-                <SkeletonText>{c.works(age)}</SkeletonText>
-              </p>
-              <p className="skeleton-as-answer__note">
-                <SkeletonText>{c.margin(money(52000))}</SkeletonText>
-              </p>
-            </>
+            <p className="skeleton-as-answer__note">
+              <SkeletonText>{c.margin(money(52000))}</SkeletonText>
+            </p>
           ) : (
             <>
-              <p className="skeleton-as-answer__note">
-                <SkeletonText>{c.needs(age)}</SkeletonText>
-              </p>
               <ul className="skeleton__levers" aria-hidden="true">
                 <li>
                   <SkeletonText>{c.spend(money(48000), money(42000), formatPct(0.12, lang, 0))}</SkeletonText>
@@ -94,13 +96,9 @@ export function ReverseView({
           )}
         </>
       ) : r.works ? (
-        <>
-          <p className="answer__big">{c.works(r.age)}</p>
-          {r.spend.max !== null && r.spend.max > r.spend.current && <p className="answer__note">{c.margin(money(r.spend.max))}</p>}
-        </>
+        r.spend.max !== null && r.spend.max > r.spend.current && <p className="answer__note">{c.margin(money(r.spend.max))}</p>
       ) : (
         <>
-          <p className="answer__note">{c.needs(r.age)}</p>
           <ul className="reverse__levers">
             <li>{r.spend.max === null ? c.spendNone : c.spend(money(r.spend.current), money(r.spend.max), formatPct(1 - r.spend.max / r.spend.current, lang, 0))}</li>
             <li>{r.save === null ? c.saveNone : c.save(money(r.save), money(r.save / 12), c.saveInto[r.saveAccount ?? 'nonReg'])}</li>

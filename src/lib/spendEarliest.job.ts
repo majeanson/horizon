@@ -1,5 +1,5 @@
 import type { Assumptions, Household } from '../engine/types.ts'
-import { spendAnswer } from './spendModel.ts'
+import { spendAnswer, type SpendAnswer } from './spendModel.ts'
 import type { JobPort } from './engineJob.ts'
 
 // « And if we spent less in retirement? » — the earliest age that works once the retired spending is `retiredToday`
@@ -12,7 +12,7 @@ export interface SpendEarliestRequest {
   retiredToday: number
 }
 
-export type SpendEarliestMessage = { earliest: number | null; now: boolean }
+export type SpendEarliestMessage = SpendAnswer
 
 export function handle(event: { data: SpendEarliestRequest }, self: JobPort): void {
   const { household, assumptions, retiredToday } = event.data

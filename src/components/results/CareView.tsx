@@ -89,7 +89,7 @@ export function CareView({
   const worthGap = a === null ? 0 : a.worthWithout - a.worthWith
 
   return (
-    <div className="surface answer" aria-live={busy ? 'off' : 'polite'} aria-busy={busy}>
+    <div className="surface answer" aria-busy={busy}>
       <Slider label={c.amount} value={care.amount} min={Math.min(CARE_AMOUNT_MIN, care.amount)} max={Math.max(CARE_AMOUNT_MAX, care.amount)} step={CARE_AMOUNT_STEP} valueText={money} onCommit={(v) => change({ amount: v })} />
       <Cluster role="group" aria-label={c.refTitle}>
         {refs.map((r) => (
@@ -117,13 +117,20 @@ export function CareView({
           {c.updating}
         </p>
       )}
+      {a === null && <SkeletonStatus />}
+      {/* The sentence ALONE is announced (AnswerView says why): always mounted, polite even while busy, since the held sentence stays put until the new one lands. */}
+      <div aria-live="polite" aria-atomic="true">
+        {a === null ? (
+          <p key="wait" className="skeleton-as-answer__big">
+            <SkeletonText>{c.same(age)}</SkeletonText>
+          </p>
+        ) : (
+          <p className="answer__big"><Cascade>{earliestLine ?? ''}</Cascade></p>
+        )}
+      </div>
       {a === null ? (
         // the common answer (the age holds, the money lasts, what is left) in its own sentences, as ghost text
         <>
-          <SkeletonStatus />
-          <p className="skeleton-as-answer__big">
-            <SkeletonText>{c.same(age)}</SkeletonText>
-          </p>
           <p className="skeleton-as-answer__note">
             <SkeletonText>{c.holds(age)}</SkeletonText>
           </p>
@@ -133,7 +140,6 @@ export function CareView({
         </>
       ) : (
         <>
-          <p className="answer__big"><Cascade>{earliestLine ?? ''}</Cascade></p>
           {a.ok ? <p className="answer__note">{c.holds(a.age)}</p> : <p className="answer__note">{c.short(a.age, a.firstShortfallYear === null ? '' : formatYearAge(a.firstShortfallYear, births, lang))}</p>}
           {!a.ok && a.unmet >= 1 && <p className="answer__note">{c.unmet(formatCompactMoney(a.unmet, lang))}</p>}
           {/* What is left at the horizon says something only while the plan holds; once it runs out it floors near nothing whatever the care costs. */}
