@@ -5,7 +5,9 @@ import { expectNoHorizontalOverflow } from './overflow'
 // « Votre réponse » — the age in the top bar, on every page (components/BarAnswer.tsx): the same answer as Résultats, one glance away while the plan is
 // edited. It took the room of the language and theme buttons (settings page now) and replaced the strip that was pinned under the bar on Profil and Hypothèses.
 
-const bar = (page: Parameters<typeof seedProfile>[0]) => page.locator('.shell__bar').getByRole('status').filter({ hasText: 'Votre réponse' })
+const bar = (page: Parameters<typeof seedProfile>[0]) => page.locator('.shell__bar .shell__answer').filter({ hasText: 'Votre réponse' })
+/** What a screen reader is told of it: a hidden line beside the pill (lib/announcedAnswer.ts). */
+const told = (page: Parameters<typeof seedProfile>[0]) => page.locator('.shell__bar').getByRole('status')
 
 test.describe('the answer in the bar', () => {
   test('follows an edit: it shows the answer on arrival, then the age a typed figure moves it to; a tap opens Résultats', async ({ page }) => {
@@ -15,12 +17,14 @@ test.describe('the answer in the bar', () => {
     // (the link's name is the aria-label, « Votre réponse : 60 ans. Voir les résultats »; the accessible name normalises the French no-break space, so the regex skips the colon)
     const link = bar(page).getByRole('link', { name: /Votre réponse.*60 ans\. Voir les résultats/ })
     await expect(link).toHaveAttribute('href', '/resultats')
+    await expect(told(page)).toHaveText(/^Votre réponse\s:\s60 ans$/)
 
     const spend = page.getByRole('textbox', { name: 'Dépenses par année, une fois tout le monde à la retraite', exact: true })
     await spend.fill('140000')
     await spend.press('Enter')
     await expect(bar(page)).not.toContainText('60 ans', { timeout: 30_000 })
     await expect(bar(page)).toContainText(/\d+ ans|aucun âge/)
+    await expect(told(page)).toHaveText(/^Votre réponse\s:\s(?!60)(\d+ ans|aucun âge)$/)
     // the bar has no language or theme button any more: the sheet, the glossary and the settings alone
     await expect(page.locator('.shell__actions').getByRole('link')).toHaveCount(3)
     await expect(page.locator('.shell__bar').getByRole('button')).toHaveCount(0)
@@ -28,6 +32,7 @@ test.describe('the answer in the bar', () => {
     await bar(page).getByRole('link').click()
     await expect(page).toHaveURL(/\/resultats$/)
     await expect(bar(page).getByRole('link')).toHaveClass(/is-active/)
+    await expect(told(page)).toBeEmpty() // the page's own card says it
   })
 
   test('is on Hypothèses and on Résultats alike, and absent from a blank profile', async ({ page }) => {
@@ -106,7 +111,7 @@ test.describe('the answer in the bar', () => {
     await page.addInitScript(() => localStorage.setItem('horizon-lang', 'en'))
     await seedProfile(page)
     await page.goto('/profil?bloc=tout')
-    await expect(page.locator('.shell__bar').getByRole('status')).toContainText('Your answer', { timeout: 30_000 })
+    await expect(told(page)).toHaveText('Your answer: age 60', { timeout: 30_000 })
     await expect(page.locator('.shell__bar').getByRole('link', { name: /Your answer: age 60/ })).toBeVisible()
   })
 })

@@ -42,6 +42,8 @@ type Budget = { controls: number; words: number }
 // PlanStoryFold.tsx; for a household that has already stopped working it reads « Comment faire durer l’argent plus longtemps »). A conscious trade (Marc: a retiree could not see how
 // to make the money last longer, nor the plan in words): the card is the one place a retiree is told how much can be spent and what helps. It costs one summary line and mounts nothing
 // until opened. NOT put on Accueil's first-visit demo for that reason — that page's budget did not move.
+// THE HIDDEN LINE, 2026-12-26 (lib/announcedAnswer.ts): what a screen reader is told of the bar's answer is an `.sr-only` line of its own, « Votre réponse : 60 ans » — +5 words on every
+// route with a plan but Résultats (its card speaks, the line is empty), none of them in sight (the counter reads clipped text) and no control. Fiche had the room already.
 const BUDGETS: Record<string, Budget> = {
   // 34 → 28 controls, 372 → 309 words (2026-10-15, the ratchet FALLS): the reading card is a one-time dialog now (closed here), its subtitle is gone, and the demo
   // card's three early-retirement households (+3 chips) cost less than what left. The time question (components/TimeBudget.tsx) is a dialog too, put off here.
@@ -61,7 +63,7 @@ const BUDGETS: Record<string, Budget> = {
   // 19 → 22, 184 → 218 (2026-10-15): not growth — the count now WAITS for the drip question (three buttons, a sentence), which an earlier count read before it landed.
   // 22 → 17, 225 → 90 (2026-10-19, the ratchet FALLS): « Bon à savoir » is gone — its two promises are the hero's and the foot line's, its documents tip the dialog's last door.
   // 17 → 18, 90 → 91 (2026-10-19): the fourth tab, « Décider » (+1 link, +1 word on every route).
-  'Accueil (with a plan)': { controls: 18, words: 91 },
+  'Accueil (with a plan)': { controls: 18, words: 96 },
   // controls 314 → 322, words 1952 → 2018 (2026-10-14): the form's new « Estimation du relevé » pair (two RRQ statement fields with their ⓘ and clear buttons, labels and the « repère de contrôle » hint) — the facsimile's figures got their one home on the form too.
   // controls 322 → 324, words 2018 → 2026 (2026-10-14): « Calculer mes droits d’aujourd’hui » — the TFSA room worksheet's one summary per person (its two boxes and its result sit in a closed fold, so they
   // count only once opened): the CRA's January 1 figure less this year's deposits.
@@ -92,7 +94,7 @@ const BUDGETS: Record<string, Budget> = {
   // says its answers closed, where « REER » and « CELI » are glossary terms (+2); the boxed meter line above the form is gone — each head and map chip says its count (−1).
   // 410 → 411 controls, 2048 → 2050 words (2026-10-20): « Ma situation » has its chip on the map like every other block (it was the one block a reader could only reach by « Suivant »).
   // 411 → 42 controls, 2050 → 204 words (2026-10-21, the ratchet FALLS): Profil opens its first block only on arrival at every width, as Ma fiche and the answer do (« Tout ouvrir » gives the form back).
-  'Profil (form)': { controls: 42, words: 204 },
+  'Profil (form)': { controls: 42, words: 209 },
   // Hypothèses words 659 → 680 (2026-10-14): the one line under « Hausse des salaires » that says the figure after inflation and Retraite Québec's (« Après inflation : +0,6 % par année… ») — a typed
   // wage growth is nominal and the pension grows by the real part, which the ⓘ's number alone hid. No control added.
   // controls 66 → 70, words 680 → 603 (2026-10-15): the card anatomy — four long subtitles (scénario, marchés, âge, dépenses) became one sentence each,
@@ -105,7 +107,7 @@ const BUDGETS: Record<string, Budget> = {
   // one sentence while closed), so the six closed assumptions each say what they hold.
   // 218 → 202 words (2026-10-19, the ratchet FALLS — Marc: « Ce que vous supposez de l’avenir » is enough): the page head says one short sentence.
   // 32 → 33, 202 → 203 (2026-10-19): the fourth tab, « Décider » (+1 link, +1 word on every route).
-  'Hypothèses': { controls: 33, words: 203 },
+  'Hypothèses': { controls: 33, words: 208 },
   // 29 → 28, 385 → 388 (2026-10-15): the top bar (−1 control, +3 words on a route with an answer).
   // 28 → 32, 388 → 590 (2026-10-16): the two cards that left Profil — « Coussin de liquidités » and « Ce que coûtent les enfants » (four amounts, what the state pays back, a fold of sources): a conscious
   // trade, the sheet is where the household is READ.
@@ -155,7 +157,7 @@ const BUDGETS: Record<string, Budget> = {
   // 52 → 50 controls (2026-10-19, the ratchet FALLS): a page of its own — the three-view switch gone (−3), the fourth tab (+1).
   // 50 → 51 controls (2026-10-20, Marc: « the first one stayed open »): « Ce qui change le plus » is a card with a title button, so « Tout fermer » reaches it; its
   // words are the same (the title moved into the header).
-  'Résultats — Décider': { controls: 51, words: 912 },
+  'Résultats — Décider': { controls: 51, words: 917 },
   // Décider words 1211 → 1217 (2026-10-14): not new copy — the example's answers moved one year when the Neutre wage growth went from 3,1 % to 2,7 % (Retraite Québec's 2024
   // valuation), and the lever lines and the strategies' sentences it prints carry a few more figures. The controls are the same 50.
   // 43/1859 → 44/1887 (2026-10-14): not growth — the earlier numbers were read BEFORE the idle range landed; the settle now waits

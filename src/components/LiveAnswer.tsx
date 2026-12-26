@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { useLang } from '../i18n'
+import { useLang, useT } from '../i18n'
+import { answerKey, useAnnouncedAnswer, useSpeakingLine } from '../lib/announcedAnswer'
 import { useAnswer } from '../lib/useAnswer'
 import { answerRequest } from '../lib/answerRequest'
 import { LIVE_COPY } from '../lib/liveCopy'
@@ -17,6 +18,7 @@ import { useSettled } from '../lib/useSettled'
 // (It used to be pinned under the top bar on Profil and Hypothèses; the age now sits IN the bar, on every page — components/BarAnswer.tsx.)
 export function LiveAnswer() {
   const { lang } = useLang()
+  const t = useT()
   const copy = LIVE_COPY[lang]
   const profile = useProfile()
   const slow = useSettled(profile)
@@ -29,11 +31,10 @@ export function LiveAnswer() {
   const first = useRef<{ earliest: number | null } | null>(null)
   if (got !== null && first.current === null) first.current = { earliest: got.earliest }
   if (!ready) first.current = null
-  if (got === null) return null
 
-  const e = got.earliest
+  const e = got?.earliest ?? null
   const base = first.current?.earliest
-  const now = got.nowOk
+  const now = got?.nowOk ?? false
   const said = e === null ? copy.none(MAX_AGE) : now ? copy.now : copy.at(e)
   let moved: string | null = null
   if (first.current !== null && base !== e) {
@@ -41,14 +42,28 @@ export function LiveAnswer() {
     else if (base !== null && base !== undefined && e === null) moved = copy.lost
     else if (base !== null && base !== undefined && e !== null) moved = e < base ? copy.earlier(base - e) : copy.later(e - base)
   }
+  // What is ANNOUNCED is a hidden line of its own, always mounted, that changes only when a new answer lands (lib/announcedAnswer.ts): never the « … », never the
+  // link. The top bar carries the same answer and is silent while this line is on screen.
+  useSpeakingLine()
+  const settled = got !== null && !answer.busy && slow === profile ? { key: answerKey(e, now), text: `${copy.label}${t.common.colon} ${said}${moved === null ? '' : `, ${moved}`}` } : null
+  const announced = useAnnouncedAnswer(settled, ready ? 'speaks' : 'silent')
+  const live = (
+    <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      {announced}
+    </span>
+  )
+  if (got === null) return live
   return (
-    <div className={'live-answer surface' + (answer.busy ? ' is-busy' : '')} role="status" aria-live="polite">
-      <span className="live-answer__label">{copy.label}</span>
-      <strong className="live-answer__age">{answer.busy ? `${said} ${copy.working}` : said}</strong>
-      {moved !== null && <span className={'live-answer__moved' + (e !== null && base !== null && base !== undefined && e < base ? ' is-better' : '')}>{moved}</span>}
-      <Link className="live-answer__see" to="/resultats">
-        {copy.see}
-      </Link>
-    </div>
+    <>
+      {live}
+      <div className={'live-answer surface' + (answer.busy ? ' is-busy' : '')}>
+        <span className="live-answer__label">{copy.label}</span>
+        <strong className="live-answer__age">{answer.busy ? `${said} ${copy.working}` : said}</strong>
+        {moved !== null && <span className={'live-answer__moved' + (e !== null && base !== null && base !== undefined && e < base ? ' is-better' : '')}>{moved}</span>}
+        <Link className="live-answer__see" to="/resultats">
+          {copy.see}
+        </Link>
+      </div>
+    </>
   )
 }

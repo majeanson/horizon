@@ -108,7 +108,7 @@ test('walking through for one person: each answer is saved as typed, and the ans
 
 test('the answer forms under the question as soon as it can be computed: absent on the landing and while a figure is missing, present once income and spending are typed, and it never takes the focus', async ({ page }) => {
   // the strip IN the path (the top bar carries the same answer, outside <main>)
-  const strip = page.locator('main').getByRole('status').filter({ hasText: 'Votre réponse' })
+  const strip = page.locator('main .live-answer').filter({ hasText: 'Votre réponse' })
   await page.goto('/profil?bloc=tout')
   await expect(strip).toHaveCount(0) // the landing screen
   await next(page)
@@ -124,6 +124,9 @@ test('the answer forms under the question as soon as it can be computed: absent 
   await fill(page, 'Dépenses par année', '50000') // Enter commits it and moves on to the last screen
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('C’est assez pour une première réponse')
   await expect(strip).toContainText('ans', { timeout: 30_000 })
+  // said once: by the line in the path, never by the bar as well (lib/announcedAnswer.ts)
+  await expect(page.locator('main').getByRole('status').filter({ hasText: 'Votre réponse' })).toHaveText(/^Votre réponse\s:\s\d+ ans$/)
+  await expect(page.locator('.shell__bar').getByRole('status')).toBeEmpty()
   // a passive line: it never takes the focus
   await expect(strip.getByRole('link', { name: 'Voir' })).not.toBeFocused()
   await expect(strip.getByRole('link', { name: 'Voir' })).toHaveAttribute('href', '/resultats')
