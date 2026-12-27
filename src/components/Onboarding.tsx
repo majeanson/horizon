@@ -1,4 +1,5 @@
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { rregopPension } from '../engine/presets'
 import type { PersonId } from '../engine/types'
@@ -95,6 +96,9 @@ const personHue = (step: StepId, couple: boolean): 'marigold' | 'sky' | undefine
 /** The question a gap a result needs is answered on. */
 const STEP_OF_GAP: Record<ProfileGap, StepId> = { income: 'income', spending: 'spending' }
 
+/** The first box of this question whose text was refused (NumberField keeps the text and says why), if any. */
+const refusedBox = (body: HTMLElement | null) => body?.querySelector<HTMLInputElement>('[aria-invalid="true"]') ?? null
+
 export default function Onboarding({ onSkip, mode = 'full' }: { onSkip: () => void; mode?: 'full' | 'quick' }) {
   const t = useT()
   const { lang } = useLang()
@@ -140,14 +144,24 @@ export default function Onboarding({ onSkip, mode = 'full' }: { onSkip: () => vo
     setAt(Math.max(0, Math.min(last, i)))
   }
   // A figure still in its box is committed before the screen moves: a tap blurs the box first, but a keyboard or screen-reader activation may not.
+  // A refused figure holds the question: moving on would unmount its text with its reason, and the plan would silently keep the old figure. The blur is flushed
+  // because its refusal has to be in the DOM by the next line.
+  const bodyRef = useRef<HTMLDivElement>(null)
   const next = () => {
-    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
+    const active = document.activeElement
+    if (active instanceof HTMLInputElement) flushSync(() => active.blur())
+    const refused = refusedBox(bodyRef.current)
+    if (refused) return refused.focus()
     goTo(at + 1)
+  }
+  // The box keeps the focus until the click itself: blurred on pointer-down, a refusal would draw its line, push the button from under the finger and lose the tap.
+  const holdFocus = (e: MouseEvent) => {
+    if (bodyRef.current?.contains(document.activeElement)) e.preventDefault()
   }
   // Enter in a box commits it (the box's own handler), then moves on — unless the box refused what was typed.
   const onKeyUp = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Enter' || !(e.target instanceof HTMLInputElement)) return
-    if (e.currentTarget.querySelector('[role="alert"]')) return
+    if (refusedBox(bodyRef.current)) return
     if (step !== 'done' && canLeave) next()
   }
 
@@ -461,7 +475,7 @@ export default function Onboarding({ onSkip, mode = 'full' }: { onSkip: () => vo
       </h2>
       <p className="onboard__why">{why}</p>
       {/* Keyed by the screen: each question mounts its OWN boxes. One input reused from the screen before is already focused, so its autoFocus never fires and its text is never selected. */}
-      <div key={step} className="onboard__body" onKeyUp={onKeyUp}>
+      <div key={step} ref={bodyRef} className="onboard__body" onKeyUp={onKeyUp}>
         {body}
       </div>
       {/* What is assumed if the box stays as it is, and — once the answer can be computed — the answer itself: a passive line (a status, no box, no focus) that moves
@@ -482,7 +496,7 @@ export default function Onboarding({ onSkip, mode = 'full' }: { onSkip: () => vo
           </button>
         )}
         {step !== 'done' ? (
-          <button type="button" className="btn btn--primary" onClick={next} disabled={!canLeave}>
+          <button type="button" className="btn btn--primary" onMouseDown={holdFocus} onClick={next} disabled={!canLeave}>
             {c.next}
           </button>
         ) : (

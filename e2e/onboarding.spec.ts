@@ -498,6 +498,57 @@ test('« Suivant » keeps a figure typed without a blur (a keyboard or screen-re
   await expect(page.locator('.onboard__summary')).toContainText('45 000')
 })
 
+// A REFUSED FIGURE NEVER LEAVES WITH THE SCREEN: « 70k » is kept in its box with the reason, and « Suivant » used to unmount both, the plan silently keeping 0 $.
+const toQuickIncome = async (page: Page) => {
+  await page.goto('/profil?bloc=tout&debut=rapide')
+  await next(page)
+  await fill(page, 'Année de naissance', '1985')
+  await expect(progress(page)).toHaveText('Question 3 sur 5')
+}
+const expectRefused = async (page: Page, name: string, text: string, at: string) => {
+  await expect(page.locator('.onboard__body').getByRole('alert')).toBeVisible()
+  await expect(box(page, name)).toBeFocused()
+  await expect(box(page, name)).toHaveValue(text)
+  await expect(progress(page)).toHaveText(at)
+}
+
+test('a refused figure holds « Suivant »: a real tap keeps the question, the text, the reason and the focus; corrected, ONE tap moves on', async ({ page }) => {
+  await toQuickIncome(page)
+  await box(page, 'Revenu de travail par année').fill('70k')
+  await next(page)
+  await expectRefused(page, 'Revenu de travail par année', '70k', 'Question 3 sur 5')
+  await box(page, 'Revenu de travail par année').fill('70000')
+  await next(page)
+  await expect(progress(page)).toHaveText('Question 4 sur 5')
+  await expect.poll(async () => (await savedProfile(page)).household.persons[0].salaryToday).toBe(70_000)
+})
+
+test('a figure already refused before the tap (the box was left, the reason is shown) holds « Suivant » too', async ({ page }) => {
+  await toQuickIncome(page)
+  await box(page, 'Revenu de travail par année').fill('70k')
+  await box(page, 'Revenu de travail par année').blur()
+  await expect(page.locator('.onboard__body').getByRole('alert')).toBeVisible()
+  await next(page)
+  await expectRefused(page, 'Revenu de travail par année', '70k', 'Question 3 sur 5')
+})
+
+test('a refused figure holds « Suivant » activated without a blur (a keyboard or screen-reader activation)', async ({ page }) => {
+  await toQuickIncome(page)
+  await fill(page, 'Revenu de travail par année', '70000')
+  await box(page, 'REER (épargne-retraite)').fill('70k')
+  await page.getByRole('button', { name: 'Suivant', exact: true }).evaluate((b) => (b as HTMLButtonElement).click())
+  await expectRefused(page, 'REER (épargne-retraite)', '70k', 'Question 4 sur 5')
+})
+
+test('a refused figure traps nobody: « Précédent » still leaves the question', async ({ page }) => {
+  await toQuickIncome(page)
+  await box(page, 'Revenu de travail par année').fill('70k')
+  await next(page)
+  await expectRefused(page, 'Revenu de travail par année', '70k', 'Question 3 sur 5')
+  await back(page)
+  await expect(progress(page)).toHaveText('Question 2 sur 5')
+})
+
 test('the income box opens with its 0 selected: typing replaces it (« 70000 », never « 070000 »)', async ({ page }) => {
   await page.goto('/profil?bloc=tout&debut=rapide')
   await next(page)
