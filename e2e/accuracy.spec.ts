@@ -102,6 +102,69 @@ test('the guide finishes: after the last figure it says how many are confirmed',
   await expect(page.getByRole('button', { name: 'Me guider' })).toHaveCount(0)
 })
 
+// THE KEYBOARD KEEPS ITS PLACE. The whole step was keyed on the figure, so pressing a chip unmounted it and focus fell to <body> at every figure.
+for (const chip of ['C’est confirmé', 'Plus tard']) {
+  test(`the guide by keyboard: « ${chip} » keeps the focus from one figure to the next`, async ({ page }) => {
+    await page.goto('/profil?bloc=tout&form=1&par=document&etape=bank')
+    const start = page.getByRole('button', { name: 'Me guider' })
+    await start.focus()
+    await page.keyboard.press('Enter')
+    const bar = page.getByRole('region', { name: 'Guide pour confirmer vos chiffres' })
+    await expect(bar).toContainText('Chiffre 1 sur')
+    // opening the guide takes no focus
+    await expect(start).toBeFocused()
+    const button = bar.getByRole('button', { name: chip })
+    await button.focus()
+    await page.keyboard.press('Enter')
+    await expect(bar).toContainText('Chiffre 2 sur')
+    await expect(button).toBeFocused()
+    // and again, with nothing but Enter
+    await page.keyboard.press('Enter')
+    await expect(bar).toContainText('Chiffre 3 sur')
+    await expect(button).toBeFocused()
+  })
+}
+
+test('the guide by keyboard: Enter alone confirms every figure and lands on « Fermer le guide »', async ({ page }) => {
+  await page.goto('/profil?bloc=tout&form=1&par=document&etape=budget')
+  await page.getByRole('button', { name: 'Me guider' }).click()
+  const bar = page.getByRole('region', { name: 'Guide pour confirmer vos chiffres' })
+  await bar.getByRole('button', { name: 'C’est confirmé' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(bar).toContainText('Chiffre 2 sur 2')
+  await page.keyboard.press('Enter')
+  await expect(bar).toContainText('Guide terminé')
+  await expect(bar.getByRole('button', { name: 'Fermer le guide' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(bar).toHaveCount(0)
+})
+
+test('the guide announces its words, not its buttons, from one live region that stays mounted', async ({ page }) => {
+  await page.goto('/profil?bloc=tout&form=1&par=document&etape=budget')
+  await page.getByRole('button', { name: 'Me guider' }).click()
+  const bar = page.getByRole('region', { name: 'Guide pour confirmer vos chiffres' })
+  await expect(bar).toContainText('Chiffre 1 sur 2')
+  // the card itself is not live: only the words inside it are
+  await expect(bar).not.toHaveAttribute('aria-live')
+  const live = bar.locator('[aria-live]')
+  await expect(live).toHaveCount(1)
+  await expect(live).toHaveAttribute('aria-live', 'polite')
+  await expect(live).toHaveAttribute('aria-atomic', 'true')
+  await expect(live).toContainText('Où le trouver')
+  await expect(live.getByRole('button')).toHaveCount(0)
+  const node = (await live.elementHandle())!
+  const same = () => live.evaluate((el, before) => el === before, node)
+  await bar.getByRole('button', { name: 'C’est confirmé' }).click()
+  await expect(bar).toContainText('Chiffre 2 sur 2')
+  expect(await same()).toBe(true)
+  await expect(live.getByRole('button')).toHaveCount(0)
+  await bar.getByRole('button', { name: 'Plus tard' }).click()
+  await expect(live).toContainText('Guide terminé')
+  await expect(live).toContainText(/1 sur \d+ chiffres confirmés/)
+  expect(await same()).toBe(true)
+  await expect(live.getByRole('button')).toHaveCount(0)
+})
+
 test('on a phone the guide sits above the bottom navigation, inside the window, and nothing runs off the page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/profil?bloc=tout&form=1&par=document&etape=bank')

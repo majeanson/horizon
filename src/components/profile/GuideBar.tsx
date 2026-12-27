@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useLang, useT } from '../../i18n'
 import { accuracyOf, blockOfFact, factsOf } from '../../lib/facts'
 import { bringIntoView, setGuided } from '../../lib/guide'
@@ -14,15 +14,24 @@ import { Icon } from '../Icon'
 // « Par document » (the figures of that document); it reads the figures' ids it is given and writes only `confirmed`.
 // The card docked at the bottom while the guide runs: one figure at a time, on the real form. Three actions, not four:
 // « C'est confirmé », « Plus tard » and the close — a « Précédent » in a bar already crowded on a phone was the one nobody used.
-export function GuideBar({ ids, at, setAt, onClose }: { ids: string[]; at: number; setAt: (at: number) => void; onClose: () => void }) {
+export function GuideBar({ ids, at: asked, setAt, onClose }: { ids: string[]; at: number; setAt: (at: number) => void; onClose: () => void }) {
   const t = useT()
   const { lang } = useLang()
   const c = GUIDE_COPY[lang]
   const profile = useProfile()
   const facts = factsOf(profile)
   const accordion = useAccordion()
-  const finished = at >= ids.length
-  const fact = finished ? null : (facts.find((f) => f.id === ids[at]) ?? null)
+  // A figure that stopped applying while the guide runs (its account was emptied…) is skipped as the step is read, never shown as a finished card in
+  // between: that swap would unmount the chip that was pressed, and its focus with it.
+  const next = ids.findIndex((id, i) => i >= asked && facts.some((f) => f.id === id))
+  const at = next === -1 ? ids.length : next
+  const fact = facts.find((f) => f.id === ids[at]) ?? null
+  const card = useRef<HTMLElement>(null)
+  const pressed = useRef(false)
+  const step = () => {
+    pressed.current = true
+    setAt(at + 1)
+  }
 
   // Light the field and bring it on screen at each step; nothing is lit when the guide ends or closes.
   useEffect(() => {
@@ -38,10 +47,15 @@ export function GuideBar({ ids, at, setAt, onClose }: { ids: string[]; at: numbe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fact?.id])
   useEffect(() => () => setGuided(null), [])
-  // A figure that stopped applying while the guide was on it (its account was emptied…) is skipped.
   useEffect(() => {
-    if (!finished && fact === null) setAt(at + 1)
-  }, [finished, fact, at, setAt])
+    if (at !== asked) setAt(at)
+  }, [at, asked, setAt])
+  // Between figures the chips stay mounted and keep the focus by themselves. The last step takes them away: the focus goes to « Fermer le guide », but only
+  // when one of the guide's own chips ended it — never out of a field of the form.
+  useEffect(() => {
+    if (pressed.current && at >= ids.length) card.current?.querySelector<HTMLButtonElement>('.guide-bar__actions button')?.focus({ preventScroll: true })
+    pressed.current = false
+  }, [at, ids.length])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -55,61 +69,71 @@ export function GuideBar({ ids, at, setAt, onClose }: { ids: string[]; at: numbe
 
   return (
     // `--p` is how far along the figures the guide is (0 → 1): a thin meter along the card's top edge (styles/revamp.css), decoration beside the words « 3 / 19 ».
-    <aside className="guide-bar" role="region" aria-label={c.guide.label} aria-live="polite" style={{ ['--p' as string]: finished ? 1 : at / Math.max(1, ids.length) }}>
-      {finished || fact === null ? (
-        <>
-          <p className="guide-bar__title">{c.guide.finished}</p>
-          <p className="field-row__hint">{c.guide.finishedNote(acc.confirmed, acc.total)}</p>
-          <div className="guide-bar__actions">
-            <Chip onClick={onClose}>{c.guide.close}</Chip>
-          </div>
-        </>
-      ) : (
-        // Keyed on the figure: each step's words settle into place (styles/motion.css) instead of swapping under the reader's eye.
-        <Fragment key={fact.id}>
-          {/* One line says where the guide is and lets it be closed; the figure's name is the heading; the paper and where to read the figure on it are ONE paragraph. The card is a strip at the foot of the screen,
-              not a page: the figure it is asking about stays in view above it (lib/guide.ts). */}
-          <div className="guide-bar__head">
-            <p className="guide-bar__step">
-              {c.guide.step(at + 1, ids.length)} · {owner}
-            </p>
-            <button type="button" className="btn btn--icon btn--ghost guide-bar__close" onClick={onClose} aria-label={c.guide.close} title={c.guide.close}>
-              <Icon name="x-bold" size={18} />
-            </button>
-          </div>
-          <p className="guide-bar__title">{c.kind[fact.kind]}</p>
-          <p className="guide-bar__where">
-            <strong>{c.guide.document}{t.common.colon}</strong> {c.docs[fact.doc].name}. <strong>{c.guide.whereIs}{t.common.colon}</strong> {where}
-            {entry?.label ? (
-              <>
-                {' '}
-                <strong>{c.guide.wording}{t.common.colon}</strong> « {entry.label} »
-              </>
-            ) : null}
-            {entry?.url ? (
-              <>
-                {' '}
-                <a className="info-note__link" href={entry.url} target="_blank" rel="noopener noreferrer">
-                  {c.panel.openPage}
-                  <Icon name="arrow-up-right-bold" size={14} />
-                </a>
-              </>
-            ) : null}
+    <aside ref={card} className="guide-bar" role="region" aria-label={c.guide.label} style={{ ['--p' as string]: fact === null ? 1 : at / Math.max(1, ids.length) }}>
+      {/* One line says where the guide is and lets it be closed; the figure's name is the heading; the paper and where to read the figure on it are ONE paragraph. The card is a strip at the foot of the screen,
+          not a page: the figure it is asking about stays in view above it (lib/guide.ts). */}
+      {fact !== null && (
+        <div className="guide-bar__head">
+          <p className="guide-bar__step">
+            {c.guide.step(at + 1, ids.length)} · {owner}
           </p>
-          <div className="guide-bar__actions">
-            <Chip
-              icon="check-bold"
-              selected={fact.confirmed}
-              onClick={() => {
-                updateProfile((p) => setFacts(p, [fact.id], true))
-                setAt(at + 1)
-              }}
-            >
-              {fact.confirmed ? c.guide.confirmed : c.guide.confirm}
-            </Chip>
-            <Chip onClick={() => setAt(at + 1)}>{fact.confirmed ? c.guide.next : c.guide.skip}</Chip>
-          </div>
-        </Fragment>
+          <button type="button" className="btn btn--icon btn--ghost guide-bar__close" onClick={onClose} aria-label={c.guide.close} title={c.guide.close}>
+            <Icon name="x-bold" size={18} />
+          </button>
+        </div>
+      )}
+      {/* The one live region, mounted as long as the guide is open: the words that change, never the buttons. Only the words are keyed on the figure: they
+          settle into place at each step (styles/motion.css) while the chips below stay the same nodes, and keep the focus. */}
+      <div className="guide-bar__words" aria-live="polite" aria-atomic="true">
+        {fact === null ? (
+          <>
+            <p className="guide-bar__title">{c.guide.finished}</p>
+            <p className="field-row__hint">{c.guide.finishedNote(acc.confirmed, acc.total)}</p>
+          </>
+        ) : (
+          <>
+            <p key={`title:${fact.id}`} className="guide-bar__title">
+              {c.kind[fact.kind]}
+            </p>
+            <p key={`where:${fact.id}`} className="guide-bar__where">
+              <strong>{c.guide.document}{t.common.colon}</strong> {c.docs[fact.doc].name}. <strong>{c.guide.whereIs}{t.common.colon}</strong> {where}
+              {entry?.label ? (
+                <>
+                  {' '}
+                  <strong>{c.guide.wording}{t.common.colon}</strong> « {entry.label} »
+                </>
+              ) : null}
+              {entry?.url ? (
+                <>
+                  {' '}
+                  <a className="info-note__link" href={entry.url} target="_blank" rel="noopener noreferrer">
+                    {c.panel.openPage}
+                    <Icon name="arrow-up-right-bold" size={14} />
+                  </a>
+                </>
+              ) : null}
+            </p>
+          </>
+        )}
+      </div>
+      {fact === null ? (
+        <div key="finished" className="guide-bar__actions">
+          <Chip onClick={onClose}>{c.guide.close}</Chip>
+        </div>
+      ) : (
+        <div key="step" className="guide-bar__actions">
+          <Chip
+            icon="check-bold"
+            selected={fact.confirmed}
+            onClick={() => {
+              updateProfile((p) => setFacts(p, [fact.id], true))
+              step()
+            }}
+          >
+            {fact.confirmed ? c.guide.confirmed : c.guide.confirm}
+          </Chip>
+          <Chip onClick={step}>{fact.confirmed ? c.guide.next : c.guide.skip}</Chip>
+        </div>
       )}
     </aside>
   )

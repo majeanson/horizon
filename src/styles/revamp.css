@@ -558,6 +558,12 @@
   font-size: var(--text-xs);
   color: var(--ink-soft);
 }
+/* The live region around the figure's words: the card's own column and gap, so the wrapper moves nothing. */
+.guide-bar__words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
 .guide-bar__title {
   margin: 0;
   font-size: var(--text-md);
