@@ -1,6 +1,6 @@
 import { useMemo, useState, type ChangeEvent, type DragEvent } from 'react'
 import { useLang } from '../../i18n'
-import { readBank, summarize, totalOf } from '../../lib/bankImport'
+import { decodeBankFile, readBank, summarize, totalOf } from '../../lib/bankImport'
 import { BANK_IMPORT_COPY } from '../../lib/bankImportCopy'
 import { factId } from '../../lib/facts'
 import { formatMoney } from '../../lib/money'
@@ -34,7 +34,8 @@ export function BankImport() {
     setText(next)
     setToggled({})
   }
-  const readFiles = async (files: File[]) => load((await Promise.all(files.map((f) => f.text()))).join('\n'))
+  // Each file is decoded on its own: a UTF-8 export and a Windows-1252 one can be opened together.
+  const readFiles = async (files: File[]) => load((await Promise.all(files.map(async (f) => decodeBankFile(await f.arrayBuffer())))).join('\n'))
   const onFiles = async (e: ChangeEvent<HTMLInputElement>) => {
     await readFiles([...(e.target.files ?? [])])
     e.target.value = ''

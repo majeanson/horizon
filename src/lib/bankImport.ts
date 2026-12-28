@@ -21,6 +21,18 @@ export interface BankRead {
   skipped: number
 }
 
+/**
+ * The text of ONE opened file. UTF-8 when its bytes are valid UTF-8 (a BOM is dropped), otherwise Windows-1252: Excel on Windows saves a French CSV so, and read as UTF-8
+ * every accented letter was lost — « Débit » and « Catégorie » were no longer columns, « Hypothèque » no longer a mortgage.
+ */
+export function decodeBankFile(bytes: ArrayBuffer | Uint8Array<ArrayBuffer>): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes)
+  }
+}
+
 /** The delimiter that splits the header line into the most cells. */
 function delimiterOf(text: string): string {
   const first = text.split(/\r?\n/).find((l) => l.trim() !== '') ?? ''

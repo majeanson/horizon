@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BANK_IMPORT_COPY } from './bankImportCopy.ts'
-import { dateOrderOf, NOT_SPENDING, parseBankDate, readBank, summarize, totalOf, type BankRow } from './bankImport.ts'
+import { dateOrderOf, decodeBankFile, NOT_SPENDING, parseBankDate, readBank, summarize, totalOf, type BankRow } from './bankImport.ts'
 
 // A bank's export, read on the device: the columns found by name, the sign of an amount read the way that export writes it, the last twelve complete months counted by
 // category, and what is not household spending left unticked. The fixtures are made up; no real statement is committed.
@@ -166,6 +166,42 @@ describe('the words', () => {
       for (const k of ['open', 'hint', 'label', 'placeholder', 'file', 'nothing', 'tipMortgage', 'apply', 'applied'] as const) expect(typeof c[k] === 'string' ? (c[k] as string).trim() : 'x', `${lang} ${k}`).not.toBe('')
     }
     expect(BANK_IMPORT_COPY.fr.hint).not.toBe(BANK_IMPORT_COPY.en.hint)
+  })
+})
+
+describe('the bytes of an opened file', () => {
+  /** The accented letters of these fixtures as Windows-1252 writes them, one byte each: spelled out, never taken from a UTF-8 string. */
+  const ANSI: Record<string, number> = { é: 0xe9, è: 0xe8, É: 0xc9 }
+  const windows1252 = (text: string) =>
+    Uint8Array.from([...text], (ch) => {
+      const byte = ANSI[ch] ?? ch.charCodeAt(0)
+      if (byte > 0xff || (byte > 0x7f && !(ch in ANSI))) throw new Error(`no byte given for « ${ch} »`)
+      return byte
+    })
+  const utf8 = (text: string) => new TextEncoder().encode(text)
+
+  const DEBIT_CREDIT = 'Date;Description;Débit;Crédit\r\n2026-01-05;Café;12,50;\r\n2026-01-28;Paie;;2000,00\r\n'
+  const CATEGORIES = 'Date;Description;Catégorie;Montant\r\n2026-01-05;IGA;Épicerie;-300,00\r\n2026-01-28;Caisse;Hypothèque;-1000,00\r\n'
+
+  it('reads a Windows-1252 debit and credit export: the columns are found and the accents kept', () => {
+    const rows = readBank(decodeBankFile(windows1252(DEBIT_CREDIT))).rows
+    expect(rows.map((r) => [r.description, r.amount])).toEqual([['Café', -12.5], ['Paie', 2000]])
+  })
+
+  it('reads a Windows-1252 export by category, the mortgage left out, with the groups and total of its UTF-8 twin', () => {
+    const s = summarize(readBank(decodeBankFile(windows1252(CATEGORIES))).rows)!
+    expect(s.groups.map((g) => [g.name, g.annual, g.include])).toEqual([
+      ['Hypothèque', 12000, false],
+      ['Épicerie', 3600, true],
+    ])
+    expect(totalOf(s.groups, new Set(s.groups.filter((g) => g.include).map((g) => g.name)))).toBe(3600)
+    expect(s).toEqual(summarize(readBank(decodeBankFile(utf8(CATEGORIES))).rows))
+  })
+
+  it('reads UTF-8 as it is, and drops a BOM', () => {
+    expect(decodeBankFile(utf8(CATEGORIES))).toBe(CATEGORIES)
+    expect(decodeBankFile(Uint8Array.from([0xef, 0xbb, 0xbf, ...utf8(CATEGORIES)]))).toBe(CATEGORIES)
+    expect(decodeBankFile(new ArrayBuffer(0))).toBe('')
   })
 })
 

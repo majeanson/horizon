@@ -67,6 +67,22 @@ test('a file opened from the device is read the same way, several in a row', asy
   await expect(s.getByRole('status')).toContainText(/Dépenses comptées\s*:\s*3\s600\s\$ par année/) // 900 $ in three months
 })
 
+test('a Windows-1252 file (Excel on Windows) opened next to a UTF-8 one: the accents are read in both, and the mortgage is not ticked', async ({ page }) => {
+  const s = await open(page)
+  const ansi = ['Date;Description;Catégorie;Montant', '2025-01-05;IGA;Épicerie;-300,00', '2025-01-28;Prêt;Hypothèque;-1 000,00'].join('\n')
+  const utf8 = ['Date;Description;Catégorie;Montant', '2025-02-05;IGA;Épicerie;-300,00', '2025-02-28;Prêt;Hypothèque;-1 000,00'].join('\n')
+  await s.locator('input[type=file]').setInputFiles([
+    { name: 'excel.csv', mimeType: 'text/csv', buffer: Buffer.from(ansi, 'latin1') },
+    { name: 'banque.csv', mimeType: 'text/csv', buffer: Buffer.from(utf8) },
+  ])
+  const status = s.getByRole('status')
+  await expect(status).toContainText('4 opérations lues, de 01/2025 à 02/2025')
+  // One group each, both files in it: 600 $ and 2 000 $ over two months.
+  await expect(status.getByRole('button', { name: /^Épicerie · 3\s600\s\$/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(status.getByRole('button', { name: /^Hypothèque · 12\s000\s\$/ })).toHaveAttribute('aria-pressed', 'false')
+  await expect(status).toContainText(/Dépenses comptées\s*:\s*3\s600\s\$ par année/)
+})
+
 test('text that is not a table of transactions says so, and nothing can be used', async ({ page }) => {
   const s = await open(page)
   await s.getByRole('textbox', { name: 'Opérations copiées du relevé' }).fill('bonjour\nle monde')
