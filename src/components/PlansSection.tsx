@@ -24,8 +24,21 @@ export function PlansSection({ onReplace }: { onReplace: (before: Profile) => vo
   const clean = cleanPlanName(name)
   const full = profile.plans.length >= MAX_PLANS && !profile.plans.some((x) => x.name === clean)
 
-  const keep = () => {
+  /** Put the current figures in a kept plan's place. What it held is lost, so it asks first; false when the person says no. */
+  const replacePlan = async (planName: string): Promise<boolean> => {
+    if (!(await confirm({ message: c.updateConfirm(planName), confirmLabel: c.updateLabel, tone: 'default' }))) return false
+    updateProfile((p) => savePlan(p, planName))
+    notice(c.updated(planName))
+    return true
+  }
+
+  const keep = async () => {
     if (clean === '' || full) return
+    // A name already taken by other figures: the same question as « Mettre à jour ». On a no, the typed name stays, to be altered.
+    if (profile.plans.some((x) => x.name === clean) && !planIsCurrent(profile, clean)) {
+      if (await replacePlan(clean)) setName('')
+      return
+    }
     updateProfile((p) => savePlan(p, clean))
     notice(c.kept(clean))
     setName('')
@@ -37,7 +50,7 @@ export function PlansSection({ onReplace }: { onReplace: (before: Profile) => vo
         className="plans__new"
         onSubmit={(e) => {
           e.preventDefault()
-          keep()
+          void keep()
         }}
       >
         <input className="input" value={name} maxLength={MAX_PLAN_NAME} aria-label={c.nameLabel} placeholder={c.namePlaceholder} onChange={(e) => setName(e.target.value)} />
@@ -74,11 +87,7 @@ export function PlansSection({ onReplace }: { onReplace: (before: Profile) => vo
                   <Chip
                     ariaLabel={`${c.update} — ${plan.name}`}
                     disabled={same}
-                    onClick={async () => {
-                      if (!(await confirm({ message: c.updateConfirm(plan.name), confirmLabel: c.updateLabel, tone: 'default' }))) return
-                      updateProfile((p) => savePlan(p, plan.name))
-                      notice(c.updated(plan.name))
-                    }}
+                    onClick={() => void replacePlan(plan.name)}
                   >
                     {c.update}
                   </Chip>
