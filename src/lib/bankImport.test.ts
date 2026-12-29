@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BANK_IMPORT_COPY } from './bankImportCopy.ts'
-import { dateOrderOf, decodeBankFile, NOT_SPENDING, parseBankDate, readBank, summarize, totalOf, type BankRow } from './bankImport.ts'
+import { dateOrderOf, decodeBankFile, NOT_SPENDING, parseBankDate, readBank, readBankFiles, summarize, totalOf, type BankRow } from './bankImport.ts'
 
 // A bank's export, read on the device: the columns found by name, the sign of an amount read the way that export writes it, the last twelve complete months counted by
 // category, and what is not household spending left unticked. The fixtures are made up; no real statement is committed.
@@ -202,6 +202,72 @@ describe('the bytes of an opened file', () => {
     expect(decodeBankFile(utf8(CATEGORIES))).toBe(CATEGORIES)
     expect(decodeBankFile(Uint8Array.from([0xef, 0xbb, 0xbf, ...utf8(CATEGORIES)]))).toBe(CATEGORIES)
     expect(decodeBankFile(new ArrayBuffer(0))).toBe('')
+  })
+})
+
+describe('several exports at once, each by its own columns and signs', () => {
+  const CHEQUING = 'Date;Description;Montant\n2026-01-05;Loyer;-500,00\n2026-01-28;Paie;2 000,00\n'
+  const CARD = 'Date;Description;Montant\n2026-01-07;IGA;80,00\n2026-01-26;Remboursement;+15,00\n'
+  const amounts = (r: { rows: BankRow[] }) => r.rows.map((x) => [x.description, x.amount])
+  const chequing = [['Loyer', -500], ['Paie', 2000]]
+  const card = [['IGA', -80], ['Remboursement', 15]]
+
+  it('a signed chequing file and an unsigned card file, in both orders: the card purchases stay money out', () => {
+    expect(amounts(readBankFiles([CHEQUING, CARD]))).toEqual([...chequing, ...card])
+    expect(amounts(readBankFiles([CARD, CHEQUING]))).toEqual([...card, ...chequing])
+    expect(readBankFiles([CHEQUING, CARD]).skipped).toBe(0)
+  })
+
+  it('debit and credit columns next to a single amount column, in another order', () => {
+    const twoColumns = 'Date,Description,Débit,Crédit\n2026-02-01,Loyer,1200.00,\n2026-02-02,Paie,,3000.00\n'
+    const oneColumn = 'Montant,Description,Date\n-35.50,IGA,2026-02-03\n'
+    for (const files of [[twoColumns, oneColumn], [oneColumn, twoColumns]]) {
+      const r = readBankFiles(files)
+      expect(Object.fromEntries(amounts(r))).toEqual({ Loyer: -1200, Paie: 3000, IGA: -35.5 })
+      expect(r.skipped).toBe(0)
+    }
+  })
+
+  it('a semicolon file next to a comma file', () => {
+    const comma = 'Date,Description,Amount\n2026-01-09,Shop,-12.50\n'
+    expect(amounts(readBankFiles([CHEQUING, comma]))).toEqual([...chequing, ['Shop', -12.5]])
+    expect(amounts(readBankFiles([comma, CHEQUING]))).toEqual([['Shop', -12.5], ...chequing])
+  })
+
+  it('a day-first file next to a month-first file: each keeps its own order, ambiguous dates included', () => {
+    const dayFirst = 'Date,Description,Amount\n07/10/2026,A,-1.00\n13/10/2026,B,-2.00\n25/10/2026,C,-3.00\n'
+    const monthFirst = 'Date,Description,Amount\n11/05/2026,D,-4.00\n11/15/2026,E,-5.00\n'
+    const r = readBankFiles([dayFirst, monthFirst])
+    expect(r.rows.map((x) => [x.month, x.day])).toEqual([[10, 7], [10, 13], [10, 25], [11, 5], [11, 15]])
+    expect(r.skipped).toBe(0)
+  })
+
+  it('adds up the lines each file skipped', () => {
+    expect(readBankFiles([CHEQUING + 'Total;;1 500,00\n', CARD + 'Total;;65,00\n', 'bonjour']).skipped).toBe(3)
+  })
+
+  it('one file reads as it does alone, and no file reads nothing', () => {
+    for (const text of [CHEQUING, CARD, 'bonjour\nle monde', '']) expect(readBankFiles([text])).toEqual(readBank(text))
+    expect(readBankFiles([])).toEqual({ rows: [], skipped: 0 })
+  })
+
+  it('the same header repeated in ONE pasted text starts a new account: its own signs, and not a skipped line', () => {
+    const both = readBank(CHEQUING + CARD)
+    expect(amounts(both)).toEqual([...chequing, ...card])
+    expect(both.skipped).toBe(0)
+    expect(amounts(readBank(CARD + CHEQUING))).toEqual([...card, ...chequing])
+  })
+
+  it('another header further down a pasted text brings its own columns and its own date order', () => {
+    const r = readBank('Date,Description,Amount\n13/10/2026,A,-1.00\n07/10/2026,B,-2.00\nDescription,Withdrawal,Deposit,Date\nC,3.00,,11/05/2026\nD,,4.00,11/15/2026\n')
+    expect(r.rows.map((x) => [x.description, x.month, x.day, x.amount])).toEqual([['A', 10, 13, -1], ['B', 10, 7, -2], ['C', 11, 5, -3], ['D', 11, 15, 4]])
+    expect(r.skipped).toBe(0)
+  })
+
+  it('a transaction whose words look like column names is still a transaction', () => {
+    const r = readBank("Date;Description;Catégorie;Montant\n2026-01-01;Jour de l'an;Valeur mobilière;-20,00\n2026-01-02;Paie;Revenus;100,00\n")
+    expect(r.rows.map((x) => x.amount)).toEqual([-20, 100])
+    expect(r.skipped).toBe(0)
   })
 })
 

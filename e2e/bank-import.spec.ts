@@ -83,6 +83,30 @@ test('a Windows-1252 file (Excel on Windows) opened next to a UTF-8 one: the acc
   await expect(status).toContainText(/Dépenses comptées\s*:\s*3\s600\s\$ par année/)
 })
 
+test('a signed chequing file opened next to an unsigned card file: each is read by its own signs, and the card purchases count', async ({ page }) => {
+  const s = await open(page)
+  const box = s.getByRole('textbox', { name: 'Opérations copiées du relevé' })
+  const chequing = ['Date;Description;Catégorie;Montant']
+  const card = ['Date,Description,Catégorie,Montant']
+  for (let m = 1; m <= 12; m++) {
+    const mm = String(m).padStart(2, '0')
+    chequing.push(`2025-${mm}-05;Hydro;Factures;-500,00`, `2025-${mm}-28;Paie;Revenus;5 000,00`)
+    card.push(`2025-${mm}-10,IGA,Épicerie,300.00`)
+  }
+  await s.locator('input[type=file]').setInputFiles([
+    { name: 'compte.csv', mimeType: 'text/csv', buffer: Buffer.from(chequing.join('\n')) },
+    { name: 'carte.csv', mimeType: 'text/csv', buffer: Buffer.from(card.join('\n')) },
+  ])
+  const status = s.getByRole('status')
+  await expect(status).toContainText('36 opérations lues, de 01/2025 à 12/2025')
+  await expect(status.getByRole('button', { name: /^Épicerie · 3\s600\s\$/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(status).toContainText(/Dépenses comptées\s*:\s*9\s600\s\$ par année, soit 800\s\$ par mois\./) // (500 + 300) × 12
+  await expect(box).toHaveValue([...chequing, ...card].join('\n')) // both are shown, one after the other
+  await s.getByRole('button', { name: 'Utiliser pour mes dépenses pendant le travail' }).click()
+  await expect.poll(async () => (await savedProfile(page)).household.spending.workingToday).toBe(9600)
+  await expect(box).toHaveValue('')
+})
+
 test('text that is not a table of transactions says so, and nothing can be used', async ({ page }) => {
   const s = await open(page)
   await s.getByRole('textbox', { name: 'Opérations copiées du relevé' }).fill('bonjour\nle monde')

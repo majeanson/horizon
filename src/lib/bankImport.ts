@@ -191,8 +191,30 @@ export function readBank(text: string): BankRead {
   const found = tables.map((t) => ({ table: t, header: headerOf(t) })).find((x) => x.header !== null)
   const table = found?.table ?? tables[0]
   if (!found?.header) return { rows: [], skipped: table.length }
-  const { at, cols } = found.header
-  const body = table.slice(at + 1)
+  // Several accounts pasted one after another each bring their header: every one starts a section of its own.
+  const sections = [{ cols: found.header.cols, body: [] as string[][] }]
+  for (const r of table.slice(found.header.at + 1)) {
+    const cols = laterHeader(r)
+    if (cols) sections.push({ cols, body: [] })
+    else sections[sections.length - 1].body.push(r)
+  }
+  return concat(sections.map((s) => readSection(s.body, s.cols)))
+}
+
+/** Several files opened together: each read on its own (its delimiter, columns, date order and signs), the transactions put end to end. */
+export function readBankFiles(texts: readonly string[]): BankRead {
+  return concat(texts.map((t) => readBank(t)))
+}
+
+const concat = (reads: readonly BankRead[]): BankRead => ({ rows: reads.flatMap((r) => r.rows), skipped: reads.reduce((n, r) => n + r.skipped, 0) })
+
+/** A header met again below the first. A transaction whose words look like column names (« Jour de l'an ») carries a date; a header has none in any cell. */
+function laterHeader(row: string[]): Columns | null {
+  return row.some((c) => parseBankDate(c) !== null) ? null : columnsOf(row)
+}
+
+/** The rows under ONE header, read by its columns, their own date order and their own sign rule. */
+function readSection(body: readonly string[][], cols: Columns): BankRead {
   // Read in the AMOUNT column only, and by the same forms `signed` treats as money out (a « - » in a description is not a sign).
   const amountCol = cols.amount
   const anyMinus = amountCol !== null && body.some((r) => marksOut(r[amountCol] ?? ''))

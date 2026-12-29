@@ -1,6 +1,6 @@
 import { useMemo, useState, type ChangeEvent, type DragEvent } from 'react'
 import { useLang } from '../../i18n'
-import { decodeBankFile, readBank, summarize, totalOf } from '../../lib/bankImport'
+import { decodeBankFile, readBankFiles, summarize, totalOf } from '../../lib/bankImport'
 import { BANK_IMPORT_COPY } from '../../lib/bankImportCopy'
 import { factId } from '../../lib/facts'
 import { formatMoney } from '../../lib/money'
@@ -21,21 +21,23 @@ export function BankImport() {
   const { lang } = useLang()
   const c = BANK_IMPORT_COPY[lang]
   const notice = useNotice()
-  const [text, setText] = useState('')
+  // One text per opened file, each read alone: two banks differ in columns, date order and signs. Typed or pasted, it is a single text.
+  const [texts, setTexts] = useState<string[]>([])
+  const text = texts.join('\n')
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
-  const read = useMemo(() => readBank(text), [text])
+  const read = useMemo(() => readBankFiles(texts), [texts])
   const summary = useMemo(() => summarize(read.rows), [read.rows])
   const money = (n: number) => formatMoney(Math.round(n), lang, { cents: false })
   const ticked = useMemo(() => new Set((summary?.groups ?? []).filter((g) => toggled[g.name] ?? g.include).map((g) => g.name)), [summary, toggled])
   const total = summary === null ? 0 : totalOf(summary.groups, ticked)
   const month = (m: { year: number; month: number }) => `${pad(m.month)}/${m.year}`
 
-  const load = (next: string) => {
-    setText(next)
+  const load = (next: string[]) => {
+    setTexts(next)
     setToggled({})
   }
   // Each file is decoded on its own: a UTF-8 export and a Windows-1252 one can be opened together.
-  const readFiles = async (files: File[]) => load((await Promise.all(files.map(async (f) => decodeBankFile(await f.arrayBuffer())))).join('\n'))
+  const readFiles = async (files: File[]) => load(await Promise.all(files.map(async (f) => decodeBankFile(await f.arrayBuffer()))))
   const onFiles = async (e: ChangeEvent<HTMLInputElement>) => {
     await readFiles([...(e.target.files ?? [])])
     e.target.value = ''
@@ -52,7 +54,7 @@ export function BankImport() {
   const apply = () => {
     updateProfile((p) => setFact(setSpending(p, { workingToday: Math.round(total) }), factId('household', 'spendingWorking'), true))
     notice(c.applied(money(total)))
-    load('')
+    load([])
   }
 
   return (
@@ -73,7 +75,7 @@ export function BankImport() {
         onDragLeave={() => setDropping(false)}
         onDrop={onDrop}
         rows={5}
-        value={text} placeholder={c.placeholder} aria-label={c.label} onChange={(e) => load(e.target.value)} spellCheck={false} />
+        value={text} placeholder={c.placeholder} aria-label={c.label} onChange={(e) => load([e.target.value])} spellCheck={false} />
       {text.trim() !== '' && summary === null && <StatusMessage tone="info">{c.nothing}</StatusMessage>}
       {summary !== null && (
         <div role="status">
