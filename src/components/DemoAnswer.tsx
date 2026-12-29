@@ -28,6 +28,9 @@ import { Skeleton } from './Skeleton'
 // that already holds something typed is replaced only after the same confirmation Données asks.
 const DEMO_IDS = ['average', 'early', 'downsizer', 'rich', 'planner', 'modest', 'family'] as const satisfies readonly ExampleId[]
 
+// The age the reserved room is written with: a round one, among the widest in the display type, so a real age never needs a line more.
+const ROOM_AGE = 60
+
 export function DemoAnswer() {
   const t = useT()
   const { lang } = useLang()
@@ -43,10 +46,12 @@ export function DemoAnswer() {
   const example = useMemo(() => exampleProfile(id), [id])
   const request = useMemo(() => answerRequest(example, { year, month }), [example, year, month])
   const answer = useAnswer(request, true, 'idle')
-  const got = answer.value
+  // While it is busy the hook holds the LAST answer — right for a slider on one's own plan, but here it is another household's: its age never sits under this one's story.
+  const got = answer.busy ? null : answer.value
   const together = example.household.persons.length > 1
   const sentence = got === null ? null : got.headline.kind === 'none' ? rc.headline.none(MAX_AGE) : got.headline.kind === 'now' ? rc.headline.now : rc.headline.at(AGE_TOKEN, together)
   const [before, after] = sentence === null ? ['', undefined] : sentence.split(AGE_TOKEN)
+  const [roomLead, roomTail] = rc.headline.at(AGE_TOKEN, true).split(AGE_TOKEN)
   const names = EXAMPLE_COPY[lang]
 
   // Anything typed — a confirmed figure, or one of the two things an answer needs already filled — is worth a question before it is replaced.
@@ -73,26 +78,41 @@ export function DemoAnswer() {
       </Cluster>
       <HouseholdGlyphs profile={example} year={year} />
       <p className="field-row__hint">{names[id].story}</p>
-      <div className={'demo__answer' + (answer.busy ? ' is-busy' : '')} role="status" aria-live="polite" aria-busy={answer.busy || undefined}>
-        {sentence === null ? (
-          <Skeleton count={1} className="skeleton--verdict" />
-        ) : (
-          <p className="verdict__line">
-            {after === undefined ? (
-              before
-            ) : (
-              <>
-                <span className="verdict__lead">{before}</span>
-                <span className="verdict__big">
-                  <strong key={got!.headline.age} className="verdict__age">
-                    <Cascade>{rc.headline.ageText(got!.headline.age!)}</Cascade>
-                  </strong>
-                  {after}
-                </span>
-              </>
-            )}
-          </p>
+      <div className="demo__answer">
+        {/* The room the sentence takes: a couple's, the longest, drawn and never written (styles/revamp.css), so it wraps like the real one and what follows never moves. */}
+        <p className="demo__room skeleton-as-verdict__line" aria-hidden="true">
+          <span className="verdict__lead" data-ghost={roomLead} />
+          <span className="verdict__big">
+            <strong className="skeleton__age" data-ghost={rc.headline.ageText(ROOM_AGE)} />
+            <span data-ghost={roomTail} />
+          </span>
+        </p>
+        {sentence === null && (
+          <div>
+            <Skeleton count={1} className="skeleton--verdict" />
+          </div>
         )}
+        {/* What is announced: always mounted, empty while an answer is worked out (the skeleton says « Chargement… » in a region of its own, beside this one). The
+            sentence is a new element per household, so two that stop at the same age are each said. */}
+        <div role="status" aria-live="polite" aria-atomic="true">
+          {sentence !== null && (
+            <p key={id} className="verdict__line">
+              {after === undefined ? (
+                before
+              ) : (
+                <>
+                  <span className="verdict__lead">{before}</span>
+                  <span className="verdict__big">
+                    <strong key={got!.headline.age} className="verdict__age">
+                      <Cascade>{rc.headline.ageText(got!.headline.age!)}</Cascade>
+                    </strong>
+                    {after}
+                  </span>
+                </>
+              )}
+            </p>
+          )}
+        </div>
       </div>
       <p className="verdict__note">{c.demo.frame}</p>
       <Cluster>

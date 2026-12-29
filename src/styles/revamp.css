@@ -1608,7 +1608,11 @@
 .demo .welcome__title { margin: 0; }
 .demo .field-row__hint, .demo .verdict__note,
 .demo .skeleton-as-field-row__hint { margin: 0; }
-.demo__answer.is-busy { opacity: 0.6; transition: opacity 0.2s ease-out; }
+/* One cell for the sentence, its placeholder and the unseen ghost of the longest sentence that keeps the cell's height: nothing under it moves. */
+.demo__answer { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.demo__answer > * { grid-area: 1 / 1; }
+.demo__room { visibility: hidden; }
+.demo__room [data-ghost]::before { content: attr(data-ghost); }
 .welcome__doors { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 0.75rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .welcome__door { display: grid; gap: 0.25rem; align-content: start; height: 100%; padding: 0.9rem 1.1rem; color: inherit; text-decoration: none; }
 .welcome__door:hover { border-color: var(--accent, currentColor); }
