@@ -549,6 +549,82 @@ test('a refused figure traps nobody: « Précédent » still leaves the question
   await expect(progress(page)).toHaveText('Question 2 sur 5')
 })
 
+// A REAL press on « Précédent »: aimed once at the button's centre, held long enough for a render, released WITHOUT re-aiming (a locator.click() may hide a button that
+// moves between the two).
+const pressBack = async (page: Page) => {
+  const button = page.getByRole('button', { name: 'Précédent', exact: true })
+  // mid-screen: on a phone the tab bar covers the bottom of the page, and a press there would open a tab
+  await button.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  // the screen's own entrance is over: only the press itself may move the button from here
+  await expect.poll(() => page.locator('.onboard').evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)).toBe(0)
+  const b = (await button.boundingBox())!
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2]
+  expect(await button.evaluate((el, [px, py]) => el.contains(document.elementFromPoint(px, py)), [x, y])).toBe(true)
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.waitForTimeout(150)
+  await page.mouse.up()
+}
+
+for (const width of [360, 390, 1280]) {
+  test(`one real press on « Précédent » leaves a refused figure still being typed, and drops it (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 })
+    await toQuickIncome(page)
+    await box(page, 'Revenu de travail par année').fill('70k')
+    await pressBack(page)
+    await expect(progress(page)).toHaveText('Question 2 sur 5')
+    await expect(box(page, 'Année de naissance')).toBeFocused()
+    await next(page)
+    await expect(box(page, 'Revenu de travail par année')).toHaveValue('0')
+  })
+}
+
+test('one real press on « Précédent » keeps a valid figure still being typed', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await toQuickIncome(page)
+  await box(page, 'Revenu de travail par année').fill('70000')
+  await pressBack(page)
+  await expect(progress(page)).toHaveText('Question 2 sur 5')
+  await next(page)
+  await expect(box(page, 'Revenu de travail par année')).toHaveValue(/^70\s000$/)
+  await expect.poll(async () => (await savedProfile(page)).household.persons[0].salaryToday).toBe(70_000)
+})
+
+for (const key of ['Enter', 'Space']) {
+  test(`« Précédent » from the keyboard (${key}) goes back too: a valid figure is kept, a refused one dropped`, async ({ page }) => {
+    await toQuickIncome(page)
+    const income = box(page, 'Revenu de travail par année')
+    const goBack = async () => {
+      const button = page.getByRole('button', { name: 'Précédent', exact: true })
+      // Tab from the box, as a keyboard does, until the button has the focus
+      for (let i = 0; i < 8 && !(await button.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab')
+      await expect(button).toBeFocused()
+      await page.keyboard.press(key, { delay: 80 })
+      // the key's release must not count as an answer to the question it lands on
+      await page.waitForTimeout(150)
+      await expect(progress(page)).toHaveText('Question 2 sur 5')
+      await expect(box(page, 'Année de naissance')).toBeFocused()
+    }
+    await income.fill('70000')
+    await goBack()
+    await next(page)
+    await expect(income).toHaveValue(/^70\s000$/)
+    await income.fill('80k')
+    await goBack()
+    await next(page)
+    await expect(income).toHaveValue(/^70\s000$/)
+  })
+}
+
+test('« Précédent » activated without a blur (a screen-reader activation) keeps a valid figure', async ({ page }) => {
+  await toQuickIncome(page)
+  await box(page, 'Revenu de travail par année').fill('70000')
+  await page.getByRole('button', { name: 'Précédent', exact: true }).evaluate((b) => (b as HTMLButtonElement).click())
+  await expect(progress(page)).toHaveText('Question 2 sur 5')
+  await next(page)
+  await expect(box(page, 'Revenu de travail par année')).toHaveValue(/^70\s000$/)
+})
+
 test('the income box opens with its 0 selected: typing replaces it (« 70000 », never « 070000 »)', async ({ page }) => {
   await page.goto('/profil?bloc=tout&debut=rapide')
   await next(page)

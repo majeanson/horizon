@@ -147,12 +147,26 @@ export default function Onboarding({ onSkip, mode = 'full' }: { onSkip: () => vo
   // A refused figure holds the question: moving on would unmount its text with its reason, and the plan would silently keep the old figure. The blur is flushed
   // because its refusal has to be in the DOM by the next line.
   const bodyRef = useRef<HTMLDivElement>(null)
-  const next = () => {
+  const commitBox = () => {
     const active = document.activeElement
     if (active instanceof HTMLInputElement) flushSync(() => active.blur())
+  }
+  const next = () => {
+    commitBox()
     const refused = refusedBox(bodyRef.current)
     if (refused) return refused.focus()
     goTo(at + 1)
+  }
+  // Going back is not accepting the answer: a figure that reads is kept, a refused one leaves with its screen and never holds it.
+  const back = () => {
+    commitBox()
+    goTo(at - 1)
+  }
+  // « Précédent » acts when Enter goes DOWN and hands the focus to the previous question's box, so the key comes UP there: that release is not an answer to it.
+  const backRef = useRef<HTMLButtonElement>(null)
+  const enterFromBack = useRef(false)
+  const onKeyDownCapture = (e: KeyboardEvent) => {
+    if (!e.repeat) enterFromBack.current = e.key === 'Enter' && e.target === backRef.current
   }
   // The box keeps the focus until the click itself: blurred on pointer-down, a refusal would draw its line, push the button from under the finger and lose the tap.
   const holdFocus = (e: MouseEvent) => {
@@ -161,6 +175,7 @@ export default function Onboarding({ onSkip, mode = 'full' }: { onSkip: () => vo
   // Enter in a box commits it (the box's own handler), then moves on — unless the box refused what was typed.
   const onKeyUp = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Enter' || !(e.target instanceof HTMLInputElement)) return
+    if (enterFromBack.current) return
     if (refusedBox(bodyRef.current)) return
     if (step !== 'done' && canLeave) next()
   }
@@ -456,7 +471,7 @@ export default function Onboarding({ onSkip, mode = 'full' }: { onSkip: () => vo
   }
 
   return (
-    <section className="onboard surface" aria-labelledby="onboard-q">
+    <section className="onboard surface" aria-labelledby="onboard-q" onKeyDownCapture={onKeyDownCapture}>
       <p className="onboard__lead">
         <strong>{c.promise(last)}</strong> {c.privacy}
       </p>
@@ -491,7 +506,7 @@ export default function Onboarding({ onSkip, mode = 'full' }: { onSkip: () => vo
       )}
       <div className="onboard__nav">
         {at > 0 && (
-          <button type="button" className="btn btn--ghost" onClick={() => goTo(at - 1)}>
+          <button ref={backRef} type="button" className="btn btn--ghost" onMouseDown={holdFocus} onClick={back}>
             {c.back}
           </button>
         )}
