@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { makeRrqRules } from '../../engine/rrqRules'
+import { yearToEstimate } from '../../engine/yearJustEnded'
 import { useLang, useT } from '../../i18n'
-import { CARD_COPY } from '../../lib/cardCopy'
+import { CARD_COPY, YEAR_ESTIMATED } from '../../lib/cardCopy'
 import { earningsCeiling, fillFromSalary, historyYears } from '../../lib/earnings'
 import { factId } from '../../lib/facts'
 import { useGuided } from '../../lib/guide'
@@ -36,6 +37,7 @@ export function RrqSection({ person, edit }: PersonEditor) {
   const ceiling = useMemo(() => earningsCeiling(rules), [rules])
   const years = useMemo(() => historyYears(person, now.year - 1), [person, now.year])
   const typed = Object.keys(person.earningsHistory).length
+  const estimated = yearToEstimate(person, now)
   // The note under the fill action and, while nothing else has been touched since, the way back:
   // one tap writes ~30 estimated years that are indistinguishable from typed ones afterward, so the
   // state keeps the history as it was. A manual cell edit clears the offer (undoing would eat it).
@@ -85,6 +87,7 @@ export function RrqSection({ person, edit }: PersonEditor) {
         <div className={'earnings' + (guided === factId(person.id, 'earnings') ? ' earnings--guided' : '')} data-fact={factId(person.id, 'earnings')}>
           <SectionHeader title={r.earnings} subtitle={r.earningsCount(typed, years.length)} concept="releve" />
           <p className="field-row__hint">{r.earningsHint}</p>
+          {estimated && <p className="field-row__hint">{YEAR_ESTIMATED[lang](estimated.year)}</p>}
           <FactMark id={factId(person.id, 'earnings')} label={r.earnings} line />
           <div className="earnings__tools">
             <FieldInfo id="earnings" label={r.earnings} />

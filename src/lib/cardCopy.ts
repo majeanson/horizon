@@ -73,3 +73,9 @@ const EN: Record<CardId, string> = {
 }
 
 export const CARD_COPY: Record<Lang, Record<CardId, string>> = { fr: FR, en: EN }
+
+/** Under the earnings list, while the engine estimates the year just ended (engine/yearJustEnded.ts). Here, not in the eager dictionary, for the reason above. */
+export const YEAR_ESTIMATED: Record<Lang, (year: number) => string> = {
+  fr: (year) => `${year} n’est pas encore saisie : on l’estime d’après votre salaire. Inscrivez le montant dès qu’il paraît sur votre relevé.`,
+  en: (year) => `${year} is not entered yet: it is estimated from your salary. Enter the amount as soon as it appears on your statement.`,
+}

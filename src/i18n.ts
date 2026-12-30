@@ -166,7 +166,7 @@ export const FR = {
       earningsCount: (n: number, total: number) => (n === 1 ? `1 année saisie sur ${total}` : `${n} années saisies sur ${total}`),
       colYear: 'Année',
       colAmount: 'Revenus ($)',
-      earningsHint: 'Recopiez la liste de votre relevé de participation (Retraite Québec). Une année laissée vide compte pour zéro.',
+      earningsHint: 'Recopiez la liste de votre relevé de participation (Retraite Québec). Une année laissée vide compte pour zéro, sauf si une note dit ici qu’on l’estime.',
       earningsYear: (year: number) => `Revenus admissibles de ${year}`,
       fill: 'Estimer les années vides à partir du salaire actuel',
       fillHint: 'Une estimation à corriger : on part de votre salaire actuel, ramené aux années passées, sans toucher une année déjà saisie. Le RRQ ne compte chaque année que jusqu’à un maximum, indiqué en face.',

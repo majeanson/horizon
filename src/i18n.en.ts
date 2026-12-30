@@ -147,7 +147,7 @@ export const EN: typeof FR = {
       earningsCount: (n: number, total: number) => (n === 1 ? `1 of ${total} years entered` : `${n} of ${total} years entered`),
       colYear: 'Year',
       colAmount: 'Earnings ($)',
-      earningsHint: 'Copy the list from your statement of participation (Retraite Québec). A year left blank counts as zero.',
+      earningsHint: 'Copy the list from your statement of participation (Retraite Québec). A year left blank counts as zero, unless a note here says it is estimated.',
       earningsYear: (year: number) => `Pensionable earnings for ${year}`,
       fill: 'Estimate the blank years from the current salary',
       fillHint: 'An estimate to correct: it starts from your current salary, brought back to past years, without touching a year you already entered. The QPP counts each year only up to a maximum, shown beside it.',

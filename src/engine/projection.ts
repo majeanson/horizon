@@ -17,6 +17,7 @@ import { deathQualification, monthAfterBirthday, monthIndex, rrqPension, type De
 import { makeQppIndexation, makeRrqRules, rrqContributionAt } from './rrqRules.ts'
 import { survivorPensionMonthly, type DeceasedComponents } from './survivor.ts'
 import { householdTax, householdTaxWithSplit, splitCap, type HouseholdTax, type PersonIncome, type Split, type TaxRules } from './tax.ts'
+import { workFraction, yearToEstimate } from './yearJustEnded.ts'
 import type { AccountKind, Assumptions, DbPension, Household, Person, PersonId, PersonYear, Scenario, YearRow } from './types.ts'
 
 // The year-by-year projection: from today to the year the LAST person reaches their horizon age, what each
@@ -85,13 +86,6 @@ function salaryAt(p: Person, year: number, a: Assumptions): number {
   return p.salaryToday * (1 + a.wageGrowth) ** (year - a.today.year)
 }
 
-/** The share of a year the person is still employed: 1 before the retirement year, the months before the birthday in it, 0 after. */
-function workFraction(r: ResolvedPerson, year: number): number {
-  if (year < r.leaving.year) return 1
-  if (year === r.leaving.year) return (r.leaving.month - 1) / 12
-  return 0
-}
-
 /**
  * The months, by calendar year, a parent is paid a family benefit for a child under 7 — when the household counts the exclusion (`kidsEffects.qppExclusion`). The
  * benefit goes to ONE parent: the lower earner of a couple (a lone parent is that parent). A child is taken to be born in the middle of its year: the benefit starts
@@ -123,12 +117,15 @@ export function resolve(p: Person, a: Assumptions, s: Scenario, rrqRules: RrqRul
 
   // Pensionable earnings: the statement's past years, then the salary until the retirement date.
   const earnings: Record<number, number> = { ...p.earningsHistory }
+  // The year just ended is in neither until the relevé prints it: estimated here, never written in the profile.
+  const ended = yearToEstimate(p, a.today)
+  if (ended) earnings[ended.year] = salaryAt(p, ended.year, a) * ended.worked
   // A parental leave takes weeks of pay off the years it falls in, and the benefit it pays is not pensionable: only the pay that was earned counts.
   const leaveRules = h?.kidsEffects?.leave ? leaveRulesOf(paramsFor(a.today.year, { inflation: a.inflation, wageGrowth: a.wageGrowth }).parentalLeave) : null
   // Part-time pay kept after the leaving date is pay like any other: the year's QPP contribution is charged on it (simulateYear), so it counts in the earnings too.
   const lastPaidYear = p.partTime && p.partTime.share > 0 ? Math.max(leaving.year, p.birth.year + p.partTime.untilAge - 1) : leaving.year
   for (let y = a.today.year; y <= lastPaidYear; y++) {
-    const worked = workFraction(r, y)
+    const worked = workFraction(leaving, y)
     const off = h && leaveRules ? Math.min(worked, leaveOf(h, p.id, a.today.year, y, leaveRules).weeksOff / 52) : 0
     earnings[y] = salaryAt(p, y, a) * (worked - off) + partTimePay(p.partTime, salaryAt(p, y, a), worked, y - p.birth.year)
   }
@@ -366,7 +363,7 @@ function simulateYear(
   // ── 1–2. what needs no decision ───────────────────────────────────────────────────────────────
   const fixed: FixedIncome[] = people.map((r, i) => {
     const age = year - r.p.birth.year
-    const worked = workFraction(r, year)
+    const worked = workFraction(r.leaving, year)
     // A parental leave (children still to come): the weeks off are unpaid by the employer — their pay is lost — and the plan pays a taxable benefit instead.
     const leaveY = h.kidsEffects?.leave && worked > 0 ? leaveOf(h, r.p.id, a.today.year, year, leaveRulesOf(P.parentalLeave)) : null
     const offShare = leaveY ? Math.min(worked, leaveY.weeksOff / 52) : 0
