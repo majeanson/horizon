@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './test'
+import { expect, test, type Locator, type Page } from './test'
 import { EXAMPLE, PROFILE_KEY, blankSeed, openSituation, savedProfile, seedProfile } from './seed'
 import { exactBox } from './slider'
 
@@ -623,6 +623,66 @@ test('« Précédent » activated without a blur (a screen-reader activation) ke
   await expect(progress(page)).toHaveText('Question 2 sur 5')
   await next(page)
   await expect(box(page, 'Revenu de travail par année')).toHaveValue(/^70\s000$/)
+})
+
+// ONE PRESS OF ENTER, ONE SCREEN. A button acts when Enter goes DOWN and the next question's box takes the focus, so the key comes UP in that box: the release must not
+// answer the question it lands on. The key is held until the new box has the focus, as a finger holds it.
+const enterInto = async (page: Page, button: Locator, landed: Locator) => {
+  await expect(button).toBeFocused()
+  await page.keyboard.down('Enter')
+  await expect(landed).toBeFocused()
+  await page.keyboard.up('Enter')
+  // long enough for a second move to have been drawn
+  await page.waitForTimeout(150)
+}
+
+test('Enter on « Suivant » opens the next question and its release stays there; Enter in the box then moves on ONE screen', async ({ page }) => {
+  await page.goto('/profil?bloc=tout&debut=rapide')
+  await next(page)
+  await box(page, 'Année de naissance').fill('1985')
+  const button = page.getByRole('button', { name: 'Suivant', exact: true })
+  // Tab from the box, as a keyboard does, until the button has the focus
+  for (let i = 0; i < 8 && !(await button.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab')
+  const income = box(page, 'Revenu de travail par année')
+  await enterInto(page, button, income)
+  await expect(progress(page)).toHaveText('Question 3 sur 5')
+  await expect(income).toBeFocused()
+  // the next press begins in this box: it commits the figure and moves on, once
+  await page.keyboard.type('70000')
+  await page.keyboard.press('Enter', { delay: 80 })
+  await expect(box(page, 'REER (épargne-retraite)')).toBeFocused()
+  await page.waitForTimeout(150)
+  await expect(progress(page)).toHaveText('Question 4 sur 5')
+  await expect.poll(async () => (await savedProfile(page)).household.persons[0].salaryToday).toBe(70_000)
+})
+
+test('the last screen’s « Répondre » pressed with Enter stays on the question it opened', async ({ page }) => {
+  await page.goto('/profil?bloc=tout&debut=rapide')
+  await next(page)
+  await fill(page, 'Année de naissance', '1985')
+  for (let i = 0; i < 3; i++) await next(page)
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Il manque une réponse')
+  const answer = page.locator('.onboard__gaps li').first().getByRole('button', { name: 'Répondre' })
+  await answer.focus()
+  await enterInto(page, answer, box(page, 'Revenu de travail par année'))
+  await expect(progress(page)).toHaveText('Question 3 sur 5')
+})
+
+test('Enter held down on « Suivant » moves one screen, even to a question with no box to take the focus', async ({ page }) => {
+  await page.goto('/profil?bloc=tout')
+  await next(page)
+  await box(page, 'Année de naissance').fill('1985')
+  await box(page, 'Année de naissance').blur() // committed: « Suivant » waits for the year
+  await page.getByRole('button', { name: 'Suivant', exact: true }).focus()
+  // each further down() of a held key is an auto-repeat
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.down('Enter')
+    await page.waitForTimeout(80)
+  }
+  await page.keyboard.up('Enter')
+  await page.waitForTimeout(150)
+  await expect(progress(page)).toHaveText('Question 3 sur 7')
+  await expect(situation(page)).toBeVisible()
 })
 
 test('the income box opens with its 0 selected: typing replaces it (« 70000 », never « 070000 »)', async ({ page }) => {
