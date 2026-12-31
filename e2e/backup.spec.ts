@@ -43,3 +43,16 @@ test('Profil says when the last copy was made — « jamais » first, today afte
   await download
   await expect(page.getByText(/Dernière copie de sauvegarde\s: \d{1,2}(er)? \S+ \d{4}\./)).toBeVisible()
 })
+
+test.describe('8:30 p.m. on New Year’s Eve in Québec, already 2027 in UTC', () => {
+  test.use({ timezoneId: 'America/Toronto', clockAt: '2027-01-01T01:30:00Z' })
+
+  test('the copy is named for the person’s own day, the one Profil shows', async ({ page }) => {
+    await seedProfile(page)
+    await page.goto('/profil?form=1')
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Sauvegarder maintenant' }).click()
+    expect((await download).suggestedFilename()).toBe('horizon-2026-12-31.json')
+    await expect(page.getByText(/Dernière copie de sauvegarde\s: 31 décembre 2026\./)).toBeVisible()
+  })
+})

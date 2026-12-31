@@ -1,10 +1,12 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { localDay } from '../lib/today'
 
 // App-level safety net. React unmounts the ENTIRE tree when a render throws and nothing
 // catches it — one bad field access would blank the whole app to the cream <body>, with no
 // way back. This boundary turns any such throw into a calm, recoverable screen instead of a
 // void. It is deliberately copy-light and dependency-free (no hooks/i18n/router) so it
-// cannot itself fail while rendering the fallback. Bilingual inline, FR first.
+// cannot itself fail while rendering the fallback. Bilingual inline, FR first. Its one app
+// import, lib/today, is a pure date helper that imports nothing itself.
 //
 // « Tes données sont intactes » is a promise this app can keep: the profile lives in
 // localStorage, which a render error does not touch.
@@ -18,7 +20,7 @@ function saveRawProfile() {
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
     const a = document.createElement('a')
     a.href = url
-    a.download = `horizon-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `horizon-sauvegarde-${localDay(new Date())}.json`
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   } catch {

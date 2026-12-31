@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { readProfileJson } from './migrations.ts'
 import { defaultProfile, validateProfile, type Profile } from './schema.ts'
 import { isPreview } from './preview.ts'
-import { today } from './today.ts'
+import { localDay, today } from './today.ts'
 
 // THE ONE PLACE A PROFILE LIVES. In memory it is a single immutable object that components read through
 // `useProfile()`; on this device it is one localStorage entry, written a moment after the last edit and again
@@ -261,7 +261,7 @@ export function reloadProfile(fromOtherTab = false): void {
 }
 
 export const exportProfileJson = (p: Profile): string => JSON.stringify(p, null, 2) + '\n'
-export const exportFileName = (): string => `horizon-${new Date().toISOString().slice(0, 10)}.json`
+export const exportFileName = (): string => `horizon-${localDay(new Date())}.json`
 
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', flushProfile)

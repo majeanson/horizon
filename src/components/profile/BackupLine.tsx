@@ -4,6 +4,7 @@ import { LIFE_COPY } from '../../lib/lifeCopy'
 import { longDate } from '../../lib/months'
 import { useLastExport } from '../../lib/store'
 import { useNotice } from '../../lib/toast'
+import { localDay } from '../../lib/today'
 import { Chip } from '../Chip'
 
 // « Dernière copie de sauvegarde : jamais » — one quiet line on Profil, with the one-tap way to make a copy. The shell's notice speaks up after an
@@ -14,10 +15,7 @@ export function BackupLine() {
   const notice = useNotice()
   const last = useLastExport()
   const c = LIFE_COPY[lang].backup
-  const day = (ms: number): string => {
-    const d = new Date(ms)
-    return longDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, lang)
-  }
+  const day = (ms: number): string => longDate(localDay(new Date(ms)), lang)
   return (
     <div className="backup-line">
       <span>{last === null ? c.never : c.last(day(last))}</span>
