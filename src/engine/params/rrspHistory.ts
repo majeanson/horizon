@@ -2,10 +2,11 @@ import type { Cited } from './cited.ts'
 
 // The RRSP's annual dollar limit, year by year since the room rules began (1991). A person's unused RRSP room is what the room earned each year added up
 // — the lesser of 18 % of the PREVIOUS year's earned income and that year's dollar limit — less what has gone into the account: to ESTIMATE it without the
-// CRA notice of assessment in hand the app needs every year's limit, not just this year's. These are observations (what the limit WAS), so they are never projected.
+// CRA notice of assessment in hand the app needs every year's limit, not just this year's. These are limits the CRA has PUBLISHED, never projections.
 //
-// Transcribed from the page's table on 2026-10-11 (1990 is listed as « old limits » and has no figure; the page also lists 2027, $35,390, which is not used: the
-// estimate stops at the year it is made). An independent check beyond the literal test: 2026's figure is the one `accounts.rrspLimit` already cites.
+// Transcribed from the page's table on 2026-10-11; every row re-read and 2027 added on 2027-01-01 (1990 is listed as « old limits » and has no figure). The
+// estimate stops at the year it is made, so 2027's limit counts only from 2027. An independent check beyond the literal test: 2026's figure is the one
+// `accounts.rrspLimit` already cites.
 
 export const RRSP_LIMIT_HISTORY: Cited<Record<number, number>> = {
   value: {
@@ -45,12 +46,13 @@ export const RRSP_LIMIT_HISTORY: Cited<Record<number, number>> = {
     2024: 31_560,
     2025: 32_490,
     2026: 33_810,
+    2027: 35_390,
   },
   source: {
     url: 'https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html',
     title: 'MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and the YAMPE',
-    retrieved: '2026-10-11',
-    note: 'The annual RRSP dollar limit by year, 1991–2026 (the page’s table; its 1990 row reads « old limits »).',
+    retrieved: '2027-01-01',
+    note: 'The annual RRSP dollar limit by year, 1991–2027 (the page’s table; its 1990 row reads « old limits »).',
   },
   index: 'none',
 }

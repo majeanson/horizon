@@ -89,12 +89,13 @@ describe('estimating what is missing', () => {
 
 describe('the RRSP limits since 1991', () => {
   const rl = plain(RRSP_LIMIT_HISTORY)
-  it('every year from 1991 to 2026 is there, the last is the figure the engine already cites, and the page’s known steps hold', () => {
+  it('every year from 1991 to 2027 is there, 2026 is the figure the engine already cites, and the page’s known steps hold', () => {
     const years = Object.keys(rl).map(Number)
     expect(Math.min(...years)).toBe(1991)
-    expect(Math.max(...years)).toBe(2026)
-    for (let y = 1991; y <= 2026; y++) expect(rl[y], `${y}`).toBeGreaterThan(0)
-    expect(rl[2026]).toBe(plain(knownYear(2026).accounts.rrspLimit)) // this year's limit is the one the engine uses
+    expect(Math.max(...years)).toBe(2027)
+    for (let y = 1991; y <= 2027; y++) expect(rl[y], `${y}`).toBeGreaterThan(0)
+    expect(rl[2026]).toBe(plain(knownYear(2026).accounts.rrspLimit)) // the engine's own base year
+    expect(rl[2027]).toBe(35_390) // published by the CRA, not projected
     // spot checks against the page's table: the first year, the 1996 step down, the freeze of 1996–2002, and a recent year
     expect([rl[1991], rl[1995], rl[1996], rl[2002], rl[2003], rl[2025]]).toEqual([11_500, 14_500, 13_500, 13_500, 14_500, 32_490])
   })
@@ -118,6 +119,14 @@ describe('the RRSP room estimate', () => {
     let expected = 0
     for (let y = 2016; y <= 2026; y++) expected += rl[y]
     expect(estimateRrspRoom(person({ earningsHistory: years(2015, 2025, 300_000) }), TODAY, 0.03)).toBe(expected)
+  })
+
+  it('uses the published 2027 limit for an estimate made in 2027, and leaves one made in 2026 as it was', () => {
+    const p = person({ earningsHistory: years(2015, 2026, 300_000) })
+    // the limits of 2016 to 2026, written out from the page's table: an estimate made in 2026 never reads 2027's
+    const to2026 = 25_370 + 26_010 + 26_230 + 26_500 + 27_230 + 27_830 + 29_210 + 30_780 + 31_560 + 32_490 + 33_810
+    expect(estimateRrspRoom(p, TODAY, 0.03)).toBe(to2026)
+    expect(estimateRrspRoom(p, { year: 2027 }, 0.03)).toBe(to2026 + 35_390)
   })
 
   it('takes off what the account holds, without the locked-in part (it came from a transfer and never used room)', () => {
