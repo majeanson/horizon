@@ -168,6 +168,21 @@ export function markExported(): void {
   notify()
 }
 
+/**
+ * Called once a profile restored from a file has been saved: the person holds that very file, so nothing is due until the next edit. Not
+ * `markExported()`: no copy was made today, and « Dernière copie de sauvegarde » must not say so.
+ */
+export function noteRestoredFromFile(): void {
+  // The preview saved nothing: the stamp on this device is about the visitor's own profile.
+  if (isPreview()) return
+  try {
+    localStorage.removeItem(UNBACKED_KEY)
+  } catch {
+    /* see noteUnbackedEdit */
+  }
+  notify()
+}
+
 /** The moment a copy last left this device, or null when none ever did. */
 export function lastExported(): number | null {
   try {
@@ -237,12 +252,17 @@ export function updateProfile(change: (p: Profile) => Profile): void {
   notify()
 }
 
-/** Forget everything on this device: the profile and the unreadable copies. */
+/**
+ * Forget the plan on this device: the profile, the unreadable copies, and what the backup nudge remembers of them (a blank plan has nothing to keep, and
+ * an old « Plus tard » must not silence the next one). The day of the last copy stays: that copy did leave the device, and the erase can be undone.
+ */
 export function clearProfile(): void {
   try {
     localStorage.removeItem(KEY)
     localStorage.removeItem(UNREADABLE_KEY)
     localStorage.removeItem(UNREADABLE_OLDER_KEY)
+    localStorage.removeItem(UNBACKED_KEY)
+    localStorage.removeItem(SNOOZED_KEY)
   } catch {
     /* storage unavailable: there is nothing stored to clear */
   }

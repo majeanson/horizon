@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GOLDEN_HOUSEHOLD } from '../engine/golden/household.fixture.ts'
-import { backupDue, clearProfile, flushProfile, getProfile, getStorageIssue, lastExported, markExported, reloadProfile, snoozeBackup, unreadableCopies, updateProfile } from './store.ts'
+import { backupDue, clearProfile, flushProfile, getProfile, getStorageIssue, lastExported, markExported, noteRestoredFromFile, reloadProfile, replaceProfile, snoozeBackup, unreadableCopies, updateProfile } from './store.ts'
 
 // THE DEVICE'S COPY IS THE ONLY COPY, AND THE DEVICE CAN REFUSE IT. A private window, a browser with storage switched off, a disk with no room, a quota already used by another site's cache: each makes
 // `localStorage` throw, on a read or on a write. The promises: nothing throws into the page (that is a white screen), the person is TOLD (`unavailable`), what they typed stays in memory for the
@@ -66,6 +66,7 @@ describe('storage that cannot be read', () => {
     expect(unreadableCopies()).toEqual([])
     expect(() => markExported()).not.toThrow()
     expect(() => snoozeBackup()).not.toThrow()
+    expect(() => noteRestoredFromFile()).not.toThrow()
     expect(() => clearProfile()).not.toThrow()
   })
 })
@@ -155,6 +156,68 @@ describe('the backup nudge: an hour of unexported typing, put off a week, cleare
     edit(51_000)
     flushProfile()
     expect(localStorage.getItem(KEYS.unbacked)).toBe(first)
+  })
+
+  describe('an erase and a restore leave nothing to back up', () => {
+    const edit = (n: number) => updateProfile((p) => ({ ...p, household: { ...p.household, spending: { workingToday: n, retiredToday: n } } }))
+    const LAST_EXPORT = String(NOW - 30 * 24 * HOUR)
+    /** The next edit is due an hour after IT was made, whatever came before. */
+    const expectAFreshHourFromTheNextEdit = () => {
+      const editedAt = NOW + 3 * HOUR
+      vi.setSystemTime(editedAt)
+      expect(backupDue()).toBe(false)
+      edit(52_000)
+      flushProfile()
+      vi.setSystemTime(editedAt + HOUR)
+      expect(backupDue()).toBe(false)
+      vi.setSystemTime(editedAt + HOUR + 1)
+      expect(backupDue()).toBe(true)
+    }
+
+    it('« tout effacer » removes the stamp, and leaves the day of the last copy alone', () => {
+      localStorage.setItem(KEYS.unbacked, String(NOW - 2 * HOUR))
+      localStorage.setItem(KEYS.lastExport, LAST_EXPORT)
+      expect(backupDue()).toBe(true)
+      clearProfile()
+      expect(backupDue()).toBe(false)
+      expect(localStorage.getItem(KEYS.lastExport)).toBe(LAST_EXPORT)
+    })
+
+    it('a « plus tard » does not survive « tout effacer »: it would silence the next plan', () => {
+      localStorage.setItem(KEYS.unbacked, String(NOW - 2 * HOUR))
+      snoozeBackup()
+      clearProfile()
+      expect(localStorage.getItem(KEYS.snoozed)).toBeNull()
+      expectAFreshHourFromTheNextEdit()
+    })
+
+    it('an edit after « tout effacer » is due an hour later, not before', () => {
+      localStorage.setItem(KEYS.unbacked, String(NOW - 2 * HOUR))
+      clearProfile()
+      expectAFreshHourFromTheNextEdit()
+    })
+
+    it('« rétablir » after « tout effacer » starts the clock again: that profile may have no copy', () => {
+      edit(50_000)
+      flushProfile()
+      const before = getProfile()
+      vi.setSystemTime(NOW + 2 * HOUR)
+      clearProfile()
+      replaceProfile(before)
+      expect(localStorage.getItem(KEYS.unbacked)).toBe(String(NOW + 2 * HOUR))
+    })
+
+    it('a profile restored from a file is backed up by that file: nothing due, no copy claimed today, a fresh hour from the next edit', () => {
+      localStorage.setItem(KEYS.unbacked, String(NOW - 2 * HOUR))
+      localStorage.setItem(KEYS.lastExport, LAST_EXPORT)
+      replaceProfile(getProfile())
+      expect(backupDue()).toBe(true)
+      noteRestoredFromFile()
+      expect(backupDue()).toBe(false)
+      expect(localStorage.getItem(KEYS.unbacked)).toBeNull()
+      expect(localStorage.getItem(KEYS.lastExport)).toBe(LAST_EXPORT)
+      expectAFreshHourFromTheNextEdit()
+    })
   })
 })
 
