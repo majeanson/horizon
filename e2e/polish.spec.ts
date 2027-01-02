@@ -234,25 +234,38 @@ test.describe('a figure that counts up', () => {
 })
 
 test.describe('the settings and the docked cards', () => {
+  // Records every time the fade stamp is put on <html> (true) or taken off (false). The stamp lives 420 ms: asked for from outside, CI's slow runner once looked only after it
+  // was gone (72408a3, a change that touched no theme).
+  const watchFade = (page: import('@playwright/test').Page) =>
+    page.addInitScript(() => {
+      const w = window as unknown as { __fade: boolean[] }
+      w.__fade = []
+      new MutationObserver((ms) => {
+        for (const m of ms) w.__fade.push((m.target as Element).hasAttribute('data-theme-fade'))
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-theme-fade'] })
+    })
+  const fades = (page: import('@playwright/test').Page) => page.evaluate(() => (window as unknown as { __fade: boolean[] }).__fade)
+
   test('a day / night change fades the colours for a moment and then the stamp is gone; with reduced motion it is only a change', async ({ page }) => {
+    await watchFade(page)
     await seedProfile(page, EXAMPLE)
     await page.goto('/donnees')
     await page.locator('.page-head__title').waitFor()
     await page.getByRole('tab', { name: /Nuit/ }).first().click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
-    await expect(page.locator('html')).toHaveAttribute('data-theme-fade', '')
-    await expect(page.locator('html')).not.toHaveAttribute('data-theme-fade', '', { timeout: 3000 })
+    await expect.poll(() => fades(page), { message: 'the stamp was put on once, then taken off' }).toEqual([true, false])
   })
 
   test.describe('reduced motion', () => {
     test.use({ reducedMotion: 'reduce' })
     test('a day / night change is only a change', async ({ page }) => {
+      await watchFade(page)
       await seedProfile(page, EXAMPLE)
       await page.goto('/donnees')
       await page.locator('.page-head__title').waitFor()
       await page.getByRole('tab', { name: /Nuit/ }).first().click()
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
-      expect(await page.locator('html').getAttribute('data-theme-fade')).toBeNull()
+      expect(await fades(page)).toEqual([])
     })
   })
 
