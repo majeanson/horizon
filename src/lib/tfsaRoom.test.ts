@@ -22,8 +22,10 @@ describe('the room left today', () => {
     expect(tfsaRoom(4_000, 4_500, 7_000).nextJanuary).toBe(7_000)
   })
 
-  it('reads this year\'s limit from the cited parameters (7 000 $ in 2026)', () => {
-    expect(tfsaYearlyLimit()).toBe(7_000)
+  it('reads the limit of the year it is asked for from the cited table, and the last one listed for a later year', () => {
+    expect(tfsaYearlyLimit(2026)).toBe(7_000)
+    expect(tfsaYearlyLimit(2027)).toBe(7_500)
+    expect(tfsaYearlyLimit(2040)).toBe(7_500)
   })
 })
 

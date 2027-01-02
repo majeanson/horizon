@@ -20,13 +20,14 @@ const TODAY = { year: 2026 }
 const limits = plain(TFSA_LIMIT_HISTORY)
 
 describe('the TFSA limits since 2009', () => {
-  it('the nineteen years add up to the cumulative figure the engine already cites, and every year is there', () => {
+  it('every year from 2009 to 2027 is there, and 2009 to 2026 add up to the cumulative figure the engine already cites', () => {
     const years = Object.keys(limits).map(Number)
     expect(Math.min(...years)).toBe(2009)
-    expect(Math.max(...years)).toBe(2026)
-    for (let y = 2009; y <= 2026; y++) expect(limits[y], `${y}`).toBeGreaterThan(0)
-    expect(years.reduce((s, y) => s + limits[y], 0)).toBe(plain(knownYear(2026).accounts.tfsaCumulativeSince2009))
-    expect(limits[2026]).toBe(plain(knownYear(2026).accounts.tfsaLimit)) // this year's limit is the one the engine uses
+    expect(Math.max(...years)).toBe(2027)
+    for (let y = 2009; y <= 2027; y++) expect(limits[y], `${y}`).toBeGreaterThan(0)
+    expect(years.filter((y) => y <= 2026).reduce((s, y) => s + limits[y], 0)).toBe(plain(knownYear(2026).accounts.tfsaCumulativeSince2009))
+    expect(limits[2026]).toBe(plain(knownYear(2026).accounts.tfsaLimit)) // the engine's own base year
+    expect(limits[2027]).toBe(7_500) // published by the CRA, not projected
   })
 })
 
@@ -43,8 +44,12 @@ describe('the TFSA room estimate', () => {
     expect(estimateTfsaRoom(2010, 0, 2026)).toBe(0)
   })
 
+  it('uses the published 2027 limit for an estimate made in 2027', () => {
+    expect(estimateTfsaRoom(1980, 0, 2027)).toBe(109_000 + 7_500)
+  })
+
   it('a year past the table uses the last known limit', () => {
-    expect(estimateTfsaRoom(1980, 0, 2027)).toBe(109_000 + 7_000)
+    expect(estimateTfsaRoom(1980, 0, 2028)).toBe(109_000 + 7_500 * 2)
   })
 })
 

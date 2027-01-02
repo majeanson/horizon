@@ -6,6 +6,7 @@ import { setFact } from '../../lib/profileEdit'
 import { updateProfile } from '../../lib/store'
 import { tfsaRoom, tfsaYearlyLimit } from '../../lib/tfsaRoom'
 import { TFSA_ROOM_COPY } from '../../lib/tfsaRoomCopy'
+import { today } from '../../lib/today'
 import { Chip } from '../Chip'
 import { FieldRow } from '../FieldRow'
 import { Fold } from '../Fold'
@@ -19,7 +20,7 @@ export function TfsaRoomHelper({ person, edit }: PersonEditor) {
   const c = TFSA_ROOM_COPY[lang]
   const [jan1, setJan1] = useState<number | null>(null)
   const [deposited, setDeposited] = useState<number | null>(null)
-  const limit = tfsaYearlyLimit()
+  const limit = tfsaYearlyLimit(today().year)
   const room = jan1 === null ? null : tfsaRoom(jan1, deposited ?? 0, limit)
   const use = () => {
     if (room === null) return

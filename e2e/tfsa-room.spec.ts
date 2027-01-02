@@ -56,3 +56,13 @@ test('with nothing typed, nothing is said', async ({ page }) => {
   await sheet.locator('summary').click()
   await expect(sheet.getByRole('status')).toHaveCount(0)
 })
+
+test.describe('in 2027', () => {
+  test.use({ clockAt: '2027-01-05T12:00:00-05:00' })
+
+  test('the yearly limit is 2027\'s, in the sentence and in next January\'s room', async ({ page }) => {
+    const sheet = worksheet(page)
+    await fillBoth(sheet, '4401,38', '4000')
+    await expect(sheet.getByRole('status')).toContainText(/Au 1er janvier prochain\s*:\s*environ 7\s*901\s*\$.*7\s*500\s*\$ cette année/)
+  })
+})

@@ -1,11 +1,14 @@
 import { plain } from '../engine/params/cited.ts'
-import { knownYear, LAST_KNOWN_YEAR } from '../engine/params/index.ts'
+import { TFSA_LIMIT_HISTORY } from '../engine/params/tfsaHistory.ts'
 
 // THE TFSA ROOM LEFT TODAY. The CRA account shows the room « as of January 1 »: it does not know what was deposited since. The room left is that figure less this
 // year's deposits; a withdrawal made this year gives its room back only on the next January 1, and the new year's limit arrives the same day.
 
-/** The yearly TFSA limit the engine uses (the last known year's, cited in engine/params). */
-export const tfsaYearlyLimit = (): number => plain(knownYear(LAST_KNOWN_YEAR).accounts.tfsaLimit)
+/** The TFSA limit of `year` (cited in engine/params/tfsaHistory.ts); a year past the table gets the last one listed. */
+export function tfsaYearlyLimit(year: number): number {
+  const limits = plain(TFSA_LIMIT_HISTORY)
+  return limits[year] ?? limits[Math.max(...Object.keys(limits).map(Number))]
+}
 
 export interface TfsaRoom {
   /** The room left today; 0 when the deposits are over it. */
